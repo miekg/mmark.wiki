@@ -16,14 +16,12 @@ markdown].
 [CommonMark]: http://commonmark.org/
 [Scholarly markdown]: http://scholarlymarkdown.com/Scholarly-Markdown-Guide.html
 
-This document is loosely based on the excellent syntax document from Kramdown.
+This document is loosely based on the excellent syntax document from kramdown.
 
 In this document we start at the highest level, i.e. the title block and coarse document structure.
 From there we zoom in on the smaller parts that make up a document.
 
-Following is the complete syntax definition for all elements kramdown supports. Together with the
-documentation on the available converters, it is clearly specified what you will get when a kramdown
-document is converted.
+Following is the complete syntax definition for all elements Mmark supports.
 
 ## Title Block
 
@@ -38,7 +36,9 @@ The title block itself is entirely prefixed with `%` at the beginning of the lin
 ~~~
 % Title = "My Awesome Title"
 ~~~~
+
 or
+
 ~~~
 %%%
 Title = "My Awesome Title"
@@ -90,10 +90,8 @@ If you use a special header and the name is not "Abstract" or "Preface" it is co
 
 Mmark support the standard markdown headers: atx headers and setext.
 
-An Header ID can be
-
-kramdown supports a nice way for explicitly setting the header ID which is taken from [PHP Markdown
-Extra] and [Maruku]: If you follow the header text with an opening curly bracket (separated from the
+Mmark supports a nice way for explicitly setting the header ID which is taken from [PHP Markdown
+Extra]. If you follow the header text with an opening curly bracket (separated from the
 text with a least one space), a hash, the ID and a closing curly bracket, the ID is set on the
 header. If you use the trailing hash feature of atx style headers, the header ID has to go after the
 trailing hashes. For example:
@@ -108,12 +106,52 @@ trailing hashes. For example:
 
 ## Paragraphs
 
+Paragraphs are the most used block-level elements. One or more consecutive lines of text are
+interpreted as one paragraph. The first line of a paragraph may be indented up to three spaces, the
+other lines can have any amount of indentation because paragraphs support line wrapping. In addition
+to the rules outlined in the section about line wrapping, a paragraph ends when a definition list
+line is encountered.
+
+You can separate two consecutive paragraphs from each other by using one or more blank lines. Notice
+that a line break in the source does not mean a line break in the output. If you want to have an
+explicit line break you need to end a line with two or more spaces or two backslashes. Note,
+however, that a line break on the last text line of a paragraph is not possible.
+
+## Captions
+
+table and figure/code block captions. For tables add the string
+`Table: caption text` after the table, this will be rendered as an caption. For
+code blocks you'll need to use `Figure: `
+
+     Name    | Age
+     --------|-----:
+     Bob     | 27
+     Alice   | 23
+     Table: This is a table.
+
+ Or for a code block:
+
+     ``` go
+     func getTrue() bool {
+         return true
+     }
+     ```
+     Figure: Look! A Go function.
+
+*   **Quote attribution**, after a block quote you can optionally use
+`Quote: http://example.org -- John Doe`, where
+the quote will be attributed to John Doe, pointing to the URL:
+
+     > Ability is nothing without opportunity.
+     Quote: http://example.com -- Napoleon Bonaparte
+
+blockquotes, tables, code block, figures. See respective ...
+
 ## Blockquotes
 
 A blockquote is started using the `>` marker followed by an optional space and the content of the
 blockquote. The marker itself may be indented up to three spaces. All following lines, whether they
-are started with the blockquote marker or just contain text, belong to the blockquote because
-blockquotes support [line wrapping](#line-wrapping).
+are started with the blockquote marker or just contain text, belong to the blockquote.
 
 The contents of a blockquote are block-level elements. This means that if you are just using text as
 content that it will be wrapped in a paragraph. For example, the following gives you one blockquote
@@ -126,7 +164,7 @@ with two paragraphs in it:
     > This is the second paragraph.
 
 Since the contents of a blockquote are block-level elements, you can nest blockquotes and use other
-block-level elements (this is also the reason why blockquotes need to support line wrapping):
+block-level elements:
 
     > This is a paragraph.
     >
@@ -140,22 +178,16 @@ block-level elements (this is also the reason why blockquotes need to support li
 
 Note that the first space character after the `>` marker does *not* count when counting spaces for
 the indentation of the block-level elements inside the blockquote! So [code blocks](#code-blocks)
-will have to be indented with five spaces or one space and one tab, like this:
+will have to be indented with five spaces, like this:
 
     > A code block:
     >
     >     ruby -e 'puts :works'
 
-[Line wrapping](#line-wrapping) allows one to be lazy but hinders readability and should therefore
-be avoided, especially with blockquotes. Here is an example of using blockquotes with line wrapping:
+## Asides
 
-    > This is a paragraph inside
-    a blockquote.
-    >
-    > > This is a nested paragraph
-    that continues here
-    > and here
-    > > and here
+Any paragraph prefixed with `A>` .
+
 
 
 ## Code Blocks
@@ -223,6 +255,38 @@ code.
       42
     end
     ~~~
+
+**Subfigures**, any paragraph prefix with `F>` will wrap all images and
+code in a single figure.
+
+### Callouts
+In codeblocks you can use `<number>` to create a callout, later you can
+reference it:
+
+             Code  <1>
+             More  <1>
+             Not a callout \<3>
+
+         As you can see in <1> but not in \<1>. There is no <3>.
+
+ You can escape a callout with a backslash. The backslash will be removed
+ in the output (both in source code and text). The callout identifiers will be remembered until
+ the next code block. The above would render as:
+
+                 Code <1>
+                 Code <2>
+                 Not a callout <3>
+
+             As you can see in (1, 2) but not in <1>. There is no <3>.
+
+ Note that callouts are only detected with the IAL `{callout="yes"}` or any other
+ non-empty value is defined before the code block.
+ Now, you don't usually want to clobber your source code with callouts as this will
+ lead to code that does not compile. To fix this the callout needs to be placed
+ in a comment, but then your source show useless empty comments. To fix this mmark
+ can optionally detect (and remove!) the comment and the callout, leaving your
+ example pristine. This can be enabled by setting `{callout="//"}` for instance.
+ The allowed comment patterns are `//`, `#`, `/*`, `%`, `;`.
 
 ## Lists
 
@@ -323,6 +387,12 @@ after the list item marker:
 
     * This is a normal list item.
 
+## Example lists
+a list that is started with `(@good)` is subsequently
+numbered i   throughout the document. First use is rendered `(1)`, the
+second one `(2)` and so on. You can reference the last item of the list with
+`(@good)`.
+
 
 ### Definition Lists
 
@@ -343,10 +413,10 @@ as span-level elements.
 
 The following is a simple definition list:
 
-    kramdown
+    Mmark
     : A Markdown-superset converter
 
-    Maruku
+    Black Friday
     :     Another Markdown-superset converter
 
 The column number of the first non-space character which appears after a definition marker on the
@@ -386,7 +456,7 @@ paragraph otherwise:
     : This definition will just be text because it would normally be a
       paragraph and the there is no preceding blank line.
 
-      > although the definition contains other block-level elements
+    4spaces!  > although the definition contains other block-level elements
 
     : This definition *will* be a paragraph since it is preceded by a
       blank line.
@@ -396,10 +466,6 @@ definition.
 
 
 ## Tables
-
-> This syntax feature is not part of the original Markdown syntax. The syntax is based on the one
-> from the [PHP Markdown Extra] package.
-{: .markdown-difference}
 
 Sometimes one wants to include simple tabular data in a kramdown document for which using a
 full-blown HTML table is just too much. kramdown supports this with a simple syntax for ASCII
@@ -548,20 +614,6 @@ editor. However, the table syntax is flexible and the above table could also be 
 
 Not supported by Mmark as of yet.
 
-A horizontal rule for visually separating content is created by using three or more asterisks,
-dashes or underscores (these may not be mixed on a line), optionally separated by spaces or tabs, on
-an otherwise blank line. The first asterisk, dash or underscore may optionally be indented up to
-three spaces. The following examples show different possibilities to create a horizontal rule:
-
-    * * *
-
-    ---
-
-      _  _  _  _
-
-    ---------------
-
-
 ## Math Blocks
 
 > This syntax feature is not part of the original Markdown syntax. The idea comes from the [Maruku]
@@ -639,7 +691,9 @@ If you don't even want the inline math statement, escape the first two dollar si
 
     \$\$ 5 + 5 $$
 
-## HTML Blocks
+## HTML/XML Blocks
+
+Allow for including references.
 
 > The original Markdown syntax specifies that an HTML block must start at the left margin, i.e. no
 > indentation is allowed. Also, the HTML block has to be surrounded by blank lines. Both
@@ -800,7 +854,38 @@ comments is not processed:
     ?> First part of para,
     continues here.
 
+## Indices
 
+Using `(((item, subitem)))` syntax. To make `item` primary, use
+an `!`: `(((!item, subitem)))`. Just `(((item)))` is allowed as well.
+
+## Citations
+Using the citation syntax from pandoc `[@RFC2535 p. 23]`, the
+citation can either be informative (default) or normative, this can be indicated
+by using the `?` or `!` modifier: `[@!RFC2535]`. Use `[-@RFC1000]` to add the
+citation to the references, but suppress the output in the document.
+The highest modifier seen determines the final type, i.e. once a citation is
+declared normative it will stay normative, but informative will be upgraded
+to normative.
+
+If you reference an RFC or I-D the reference will be constructed
+automatically. For I-Ds you may need to add a draft sequence number, which
+can be done as such: `[@?I-D.blah#06]`. If you have other references
+you can include the raw XML in the document (before the `{backmatter}`).
+Also see **XML references**.
+
+If you reference an I-D without a sequence number it will create a reference
+to the *last* I-D in citation index.
+
+Once a citation has been defined (i.e. the reference anchor is known to mmark)
+you can use `@RFC2535` is a shortcut for the citation.
+
+## Short References
+
+Internal references use the syntax `[](#id)`,
+usually the need for the title within the brackets is not needed,
+so mmark has the shorter syntax `(#id)` to cross reference in the
+document.
 
 # Text Markup
 
@@ -810,6 +895,13 @@ fragments. For example, one can easily create links or apply emphasis to certain
 Note that empty span-level elements are not converted to empty HTML tags but are copied as-is to the
 output.
 
+## Strikethrough
+
+Use two tildes to make mark text that should be crossed out: `~~crossed out text~~`.
+
+## Super- and subscript
+
+H^20
 
 
 ## Links and Images
@@ -1006,6 +1098,11 @@ As with [code blocks](#language-of-code-blocks) you can set the language of a co
 
     This is a Ruby code fragment `x = Class.new`{:.language-ruby}
 
+## BCP 14
+
+If an RFC 2119 word is found enclosed in `**` it will be rendered
+as an `<bcp14>` element: i.e. `**MUST**` becomes `<bcp14>MUST</bcp14>`.
+
 
 ## HTML Spans
 
@@ -1127,10 +1224,6 @@ used on them to attach attributes. How these attributes are used depends on the 
 
 ## Abbreviations
 
-> This syntax feature is not part of the original Markdown syntax. The idea and syntax comes from
-> the [PHP Markdown Extra] package.
-{: .markdown-difference}
-
 kramdown provides a syntax to assign the full phrase to an abbreviation. When writing the text, you
 don't need to do anything special. However, once you add abbreviation definitions, the
 abbreviations in the text get marked up automatically. Abbreviations can consist of any character
@@ -1162,28 +1255,6 @@ Here are some examples:
 > Abbreviation definitions are, despite being described here, non-content block-level elements.
 {: .information}
 
-
-## Typographic Symbols
-
-> The original Markdown syntax does not support these transformations.
-{: .markdown-difference}
-
-kramdown converts the following plain ASCII character into their corresponding typographic symbols:
-
-* `---` will become an em-dash (like this ---)
-* `--` will become an en-dash (like this --)
-* `...` will become an ellipsis (like this ...)
-* `<<` will become a left guillemet (like this <<) -- an optional following space will become a
-  non-breakable space
-* `>>` will become a right guillemet (like this >>) -- an optional leading space will become a
-  non-breakable space
-
-The parser also replaces normal single `'` and double quotes `"` with "fancy quotes". There *may* be
-times when kramdown falsely replace the quotes. If this is the case, just \'escape\" the quotes and
-they won't be replaced with fancy ones.
-
-
-
 # Non-content elements
 
 This section describes the non-content elements that are used in kramdown documents, i.e. elements
@@ -1196,53 +1267,26 @@ are:
 * [link definitions](#link-definitions)
 * [footnote definitions](#footnotes)
 * [abbreviation definition](#abbreviations)
+* [comments](#comments)
 
+## Comments
 
-## End-Of-Block Marker    {#eob-marker}
-
-> The EOB marker is not part of the standard Markdown syntax.
-{: .markdown-difference}
-
-The End-Of-Block (EOB) marker -- a `^` as first character on an otherwise empty line -- is a block
-level element that can be used to specify the end of a block-level element even if the block-level
-element, after which it is used, would continue otherwise. If there is no block-level element to
-end, the EOB marker is simply ignored.
-
-You won't find an EOB marker in most kramdown documents but sometimes it is necessary to use it to
-achieve the wanted results which would be impossible otherwise. However, it should only be used when
-absolutely necessary!
-
-For example, the following gives you one list with two items:
-
-    * list item one
-
-    * list item two
-
-By using an EOB marker, you can make two lists with one item each:
-
-    * list one
-    ^
-    * list two
-
+    `<!-- blaat -->`
 
 ## Attribute List Definitions
 
-> This syntax feature is not part of the original Markdown syntax. The idea and syntax comes from
-> the [Maruku] package.
-{: .markdown-difference}
-
-This is an implementation of [Maruku]'s feature for adding attributes to block and span-level
+This is an implementation of [Maruku]'s feature for adding attributes to block-level
 elements (the naming is also taken from Maruku). This block-level element is used to define
 attributes which can be referenced later. The [Block Inline Attribute List](#block-ials) is used to
 attach attributes to a block-level element and the [Span Inline Attribute List](#span-ials) is used
 to attach attributes to a span-level element.
 
-Following are some examples of attribute list definitions (ALDs) and afterwards comes the syntax
+Following are some examples of attribute lists and afterwards comes the syntax
 explanation:
 
-    {:ref-name: #myid .my-class}
-    {:other: ref-name #id-of-other title="hallo you"}
-    {:test: key="value \" with quote" and other='quote brace \}'}
+    {#myid .my-class}
+    {#id-of-other title="hallo you"}
+    {key="value \" with quote" and other='quote brace \}'}
 
 An ALD line has the following structure:
 
@@ -1257,13 +1301,6 @@ word characters, digits or dashes.
 
 There are four different types of attribute definitions which have to be separated by one or more
 spaces:
-
-references
-
-: This must be a valid reference name. It is used to reference an other ALD so that the attributes
-  of the other ALD are also included in this one. The reference name is ignored when collecting the
-  attributes if no attribute definition list with this reference name exists. For example, a simple
-  reference looks like `id`.
 
 key-value pairs
 
@@ -1310,10 +1347,6 @@ These elements are used to attach attributes to another element.
 
 ### Block Inline Attribute Lists   {#block-ials}
 
-> This syntax feature is not part of the original Markdown syntax. The idea and syntax comes from
-> the [Maruku] package.
-{: .markdown-difference}
-
 This block-level element is used to attach attributes to another block-level element. A block inline
 attribute list (block IAL) has the same structure as an [ALD](#attribute-list-definitions) except
 that the colon/reference name/colon part is replaced by a colon. A block IAL (or two or more block
@@ -1335,99 +1368,3 @@ Here are some examples for block IALs:
 
     {:.ruby}
         Some code here
-
-### Span Inline Attribute Lists      {#span-ials}
-
-> This syntax feature is not part of the original Markdown syntax. The idea and syntax comes from
-> the [Maruku] package.
-{: .markdown-difference}
-
-This is a version of the [block inline attribute list](#block-ials) for span-level elements. It has
-the same structure as the block IAL except that leading and trailing spaces are not allowed. A span
-IAL (or two or more span IALs) has to be put directly after the span-level element to which it
-should be applied, no additional character is allowed between, otherwise it is ignored and only
-removed from the output.
-
-Here are some examples for span IALs:
-
-    This *is*{:.underline} some `code`{:#id}{:.class}.
-    A [link](test.html){:rel='something'} and some **tools**{:.tools}.
-
-The special span IAL `{::}` contains no attributes but doesn't generate a warning either. It can be
-used to separate consecutive elements that would be falsely parsed if not separated. Here is an use
-case:
-
-    This *is italic*{::}*marked*{:.special} text
-
-
-## Extensions
-
-> This syntax feature is not part of the original Markdown syntax.
-{: .markdown-difference}
-
-Extensions provide additional functionality but use the same syntax for it. They are available as
-block as well as span-level elements.
-
-The syntax for an extension is very similar to the syntax of [ALDs](#attribute-list-definitions).
-Here are some examples of how to specify extensions and afterwards is the syntax definition:
-
-    {::comment}
-    This text is completely ignored by kramdown - a comment in the text.
-    {:/comment}
-
-    Do you see {::comment}this text{:/comment}?
-    {::comment}some other comment{:/}
-
-    {::options key="val" /}
-
-An extension can be specified with or without a body. Therefore there exist a start and an end tag
-for extensions. The start tag has the following structure:
-
-* a left brace,
-* followed by two colons and the extension name,
-* optionally followed by a space and attribute definitions (allowed characters are backslash-escaped
-  closing braces or any character except a not escaped closing brace -- same as with ALDs),
-* followed by a slash and a right brace (in case the extension has no body) or only a right
-  brace (in case the extension has a body).
-
-The stop tag has the following structure:
-
-* a left brace,
-* followed by a colon and a slash,
-* optionally followed by the extension name,
-* followed by a right brace.
-
-A stop tag is only needed if the extension has a body!
-
-The above syntax can be used as is for span-level extensions. The starting and ending lines for block-level
-extensions are defined as:
-
-* The starting line consists of the extension start tag, optionally preceded by up to three spaces,
-  and followed by optional spaces until the end of the line.
-* The ending line consists of the extension stop tag, optionally preceded by up to three spaces,
-  and followed by optional spaces until the end of the line.
-
-If no end tag can be found for an extension start tag, the start tag is treated as if it has no
-body. If an invalid extension stop tag is found, it is ignored. If an invalid extension name is
-specified the extension (and the eventually specified body) are ignored.
-
-The following extensions can be used with kramdown:
-
-`comment`
-
-: Treat the body text as a comment which does not show in the output.
-
-`nomarkdown`
-
-: Don't process the body with kramdown but output it as-is. The attribute `type` specifies which
-  converters should output the body: if the attribute is missing, all converters should output it.
-  Otherwise the attribute value has to be a space separated list of converter names and these
-  converters should output the body.
-
-`options`
-
-: Should be used without a body since the body is ignored. Is used for setting the global options
-  for the kramdown processor (for example, to disable automatic header ID generation). Note that
-  options that are used by the parser are immediately effective whereas all other options are not!
-  This means, for example, that it is not possible to set converter options only for some part of a
-  kramdown document.
