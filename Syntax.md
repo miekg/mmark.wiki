@@ -75,10 +75,10 @@ A new part is started with `-# PartName`
 Specifying a part ID can be done with `-# PartName {#part1}` as is normal for headings
 (see [headers](#headers).
 
-## Special Headers
+## Special Headers and Notes
 
-In some output format (notably the IETF ones), the abstract is important and typeset different. In
-Mmark you signify it by using the special header syntax: `.# Abtract`. Note that the header name
+In some output formats (notably the IETF ones), the abstract is important and typeset differently.
+In Mmark you signify it by using the special header syntax: `.# Abtract`. Note that the header name
 must be (when lowercased) "abstract". `.# Preface` is another special header that is supported.
 
 If you use a special header and the name is not "Abstract" or "Preface" it is considered a
@@ -101,6 +101,18 @@ trailing hashes. For example:
 
     # Hello #    {#id}
 
+If there is no explicit header ID, an ID is generated, this takes the name of header
+
+* lowercases it
+* replaces spaces with dashes
+* removes any interpunction characters
+
+For instance `# This is a Header!?!?` will become the ID: `this-is-a-header`. If an header solely
+consists out of a number, ` # 3`, the implicit header ID, will be prefixed with "section-" and
+then the number: `# 3`, becomes `section-3`.
+
+If a header ID already exists, Mmark will add a sequence number, starting with `-1`. For example
+a second header: `# 3` will become `section-3-1`.
 
 ## Paragraphs
 
@@ -117,7 +129,7 @@ however, that a line break on the last text line of a paragraph is not possible.
 
 ## Captions
 
-table and figure/code block captions. For tables add the string
+Table [](#Tables) and figure/code block captions. For tables add the string
 `Table: caption text` after the table, this will be rendered as an caption. For
 code blocks you'll need to use `Figure: `
 
@@ -136,7 +148,7 @@ code blocks you'll need to use `Figure: `
      ```
      Figure: Look! A Go function.
 
-*   **Quote attribution**, after a block quote you can optionally use
+After a block quote [](#blockquotes) you can optionally use
 `Quote: http://example.org -- John Doe`, where
 the quote will be attributed to John Doe, pointing to the URL:
 
@@ -1161,10 +1173,6 @@ single space, for example:
 
 ## Footnotes
 
-> This syntax feature is not part of the original Markdown syntax. The idea and syntax comes from
-> the [PHP Markdown Extra] package.
-{: .markdown-difference}
-
 Footnotes in kramdown are similar to reference style links and link definitions. You need to place
 the footnote marker in the correct position in the text and the actual footnote content can be
 defined anywhere in the document.
@@ -1223,36 +1231,15 @@ used on them to attach attributes. How these attributes are used depends on the 
 
 ## Abbreviations
 
-kramdown provides a syntax to assign the full phrase to an abbreviation. When writing the text, you
-don't need to do anything special. However, once you add abbreviation definitions, the
-abbreviations in the text get marked up automatically. Abbreviations can consist of any character
-except a closing bracket.
+See <https://michelf.ca/projects/php-markdown/extra/#abbr>, any text defined by:
 
-An abbreviation definition is used to define the full phrase for an abbreviation and has the
-following structure:
+    *[HTML]: Hyper Text Markup Language
 
-* An asterisk and the abbreviation in square brackets, optionally indented up to three
-  spaces,
-* then a colon and the full phrase of the abbreviation on one line (leading and trailing spaces are
-  stripped from the full phrase).
+Allows you to use HTML in the document and it will be expanded to `<abbr title="Hyper Text Markup
+Language">HTML</abbr>`. If you need text that looks like an abbreviation, but isn't, escape the
+colon:
 
-Later abbreviation definitions for the same abbreviation override prior ones and it does not matter
-where you put an abbreviation definition in a kramdown document. Empty definitions are also allowed.
-
-Although abbreviation definitions are non-content block-level elements, [block IALs](#block-ials)
-can be used on them to specify additional attributes.
-
-Here are some examples:
-
-    This is some text not written in HTML but in another language!
-
-    *[another language]: It's called Markdown
-
-    *[HTML]: HyperTextMarkupLanguage
-    {:.mega-big}
-
-> Abbreviation definitions are, despite being described here, non-content block-level elements.
-{: .information}
+    *[HTML]\: HyperTextMarkupLanguage
 
 # Non-content elements
 
