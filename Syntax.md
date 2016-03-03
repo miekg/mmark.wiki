@@ -231,7 +231,7 @@ If you want to have one code block directly after another one, just put a commen
 
 ### Fenced Code Blocks
 
-kramdown also supports an alternative syntax for code blocks which does not use indented blocks but
+Mmark also supports an alternative syntax for code blocks which does not use indented blocks but
 delimiting lines. The starting line needs to begin with three or more tilde characters (`~`) and the
 closing line needs to have at least the number of tildes the starting line has. Everything between
 is taken literally as with the other syntax but there is no need for indenting the text. For
@@ -295,7 +295,7 @@ reference it:
 
 ## Lists
 
-kramdown provides syntax elements for creating ordered and unordered lists as well as definition
+Mmark provides syntax elements for creating ordered and unordered lists as well as definition
 lists.
 
 ### Ordered and Unordered lists
@@ -375,7 +375,7 @@ blank line but a sub list after it:
         spanning two lines
       * this is a nested list item.
 
-However, this is an often used syntax and is therefore support by kramdown.
+However, this is an often used syntax and is therefore support by Mmark.
 
 If you want to start a paragraph with something that looks like a list item marker, you need to
 escape it. This is done by escaping the period in an ordered list or the list item marker in an
@@ -385,10 +385,36 @@ unordered list:
     \- others say that, too!
 
 ## Example lists
+
+An example lists is a document wide list that is subsequently numbered throughout the document.
+
+
 a list that is started with `(@good)` is subsequently
 numbered i   throughout the document. First use is rendered `(1)`, the
 second one `(2)` and so on. You can reference the last item of the list with
-`(@good)`.
+p`(@good)`.
+
+This is the example list syntax
+[from pandoc](http://johnmacfarlane.net/pandoc/README.html#extension-example_lists). References
+to example lists work as well. Note that an example list always needs to have an identifier,
+`(@good)` works, `(@)` does not. You start an example list when the indentifier
+is the first word on a line.
+
+Example:
+
+    (@good)  This is a good example.
+
+    As (@good) illustrates, ...
+
+    (@good)  Another example.
+
+Outputs:
+
+    (1)  This is a good example.
+
+    As (1) illustrates, ...
+
+    (2)  Another example.
 
 
 ### Definition Lists
@@ -460,8 +486,8 @@ definition.
 
 ## Tables
 
-Sometimes one wants to include simple tabular data in a kramdown document for which using a
-full-blown HTML table is just too much. kramdown supports this with a simple syntax for ASCII
+Sometimes one wants to include simple tabular data in a Mmark document for which using a
+full-blown HTML table is just too much. Mmark supports this with a simple syntax for ASCII
 tables.
 
 Tables can be created with or without a leading pipe character: If the first line of a table
@@ -609,90 +635,11 @@ Not supported by Mmark as of yet.
 
 ## Math Blocks
 
-> This syntax feature is not part of the original Markdown syntax. The idea comes from the [Maruku]
-> and [Pandoc] packages.
-{: .markdown-difference}
-
-kramdown has built-in support for block and span-level mathematics written in LaTeX.
-
-A math block needs to start and end on [block boundaries](#block-boundaries). It is started using
-two dollar signs, optionally indented up to three spaces. The math block continues until the next
-two dollar signs (which may be on the same line or on one of the next lines) that appear at the end
-of a line, i.e. they may only be followed by whitespace characters. The content of a math block has
-to be valid LaTeX math. It is always wrapped inside a `\begin{displaymath}...\end{displaymath}`
-enviroment except if it begins with a `\begin` statement.
-
-The following kramdown fragment
-
-    $$
-    \begin{align*}
-      & \phi(x,y) = \phi \left(\sum_{i=1}^n x_ie_i, \sum_{j=1}^n y_je_j \right)
-      = \sum_{i=1}^n \sum_{j=1}^n x_i y_j \phi(e_i, e_j) = \\
-      & (x_1, \ldots, x_n) \left( \begin{array}{ccc}
-          \phi(e_1, e_1) & \cdots & \phi(e_1, e_n) \\
-          \vdots & \ddots & \vdots \\
-          \phi(e_n, e_1) & \cdots & \phi(e_n, e_n)
-        \end{array} \right)
-      \left( \begin{array}{c}
-          y_1 \\
-          \vdots \\
-          y_n
-        \end{array} \right)
-    \end{align*}
-    $$
-
-renders (using Javascript library [MathJax](http://www.mathjax.org/)) as
-
-$$
-\begin{align*}
-  & \phi(x,y) = \phi \left(\sum_{i=1}^n x_ie_i, \sum_{j=1}^n y_je_j \right)
-  = \sum_{i=1}^n \sum_{j=1}^n x_i y_j \phi(e_i, e_j) = \\
-  & (x_1, \ldots, x_n) \left( \begin{array}{ccc}
-      \phi(e_1, e_1) & \cdots & \phi(e_1, e_n) \\
-      \vdots & \ddots & \vdots \\
-      \phi(e_n, e_1) & \cdots & \phi(e_n, e_n)
-    \end{array} \right)
-  \left( \begin{array}{c}
-      y_1 \\
-      \vdots \\
-      y_n
-    \end{array} \right)
-\end{align*}
-$$
-
-Using inline math is also easy: just surround your math content with two dollar signs, like with a
-math block. If you don't want to start an inline math statement, just escape the dollar signs and
-they will be treated as simple dollar signs.
-
-> **Note** that LaTeX code that uses the pipe symbol `|` in inline math statements may lead to a
-> line being recognized as a table line. This problem can be avoided by using the `\vert` command
-> instead of `|`!
-{:.information}
-
-If you have a paragraph that looks like a math block but should actually be a paragraph with just an
-inline math statement, you need to escape the first dollar sign:
-
-    The following is a math block:
-
-    $$ 5 + 5 $$
-
-    But next comes a paragraph with an inline math statement:
-
-    \$$ 5 + 5 $$
-
-If you don't even want the inline math statement, escape the first two dollar signs:
-
-    \$\$ 5 + 5 $$
+use `$$` as the delimiter. If the math is part of a paragraph it will
+be displayed in line, if the entire paragraph consists out of math it considered display
+math. No attempt is made to parse what is between the `$$`.
 
 ## HTML/XML Blocks
-
-Allow for including references.
-
-> The original Markdown syntax specifies that an HTML block must start at the left margin, i.e. no
-> indentation is allowed. Also, the HTML block has to be surrounded by blank lines. Both
-> restrictions are lifted for kramdown documents. Additionally, the original syntax does not allow
-> you to use Markdown syntax in HTML blocks which is allowed with kramdown.
-{: .markdown-difference}
 
 An HTML block is potentially started if a line is encountered that begins with a non-span-level HTML
 tag or a general XML tag (opening or closing) which may be indented up to three spaces.
@@ -736,116 +683,6 @@ inside a raw HTML block.
 Also, if an invalid closing tag is found, it is ignored.
 
 Note that all HTML tag and attribute names are converted to lowercase!
-
-By default, kramdown parses all block HTML tags and all XML tags as raw HTML blocks. However, this
-can be configured with the `parse_block_html`. If this is set to `true`, then syntax parsing in HTML
-blocks is globally enabled. It is also possible to enable/disable syntax parsing on a tag per tag
-basis using the `markdown` attribute:
-
-* If an HTML tag has an attribute `markdown="0"`, then the tag is parsed as raw HTML block.
-
-* If an HTML tag has an attribute `markdown="1"`, then the default mechanism for parsing syntax in
-  this tag is used.
-
-* If an HTML tag has an attribute `markdown="block"`, then the content of the tag is parsed as block
-  level elements.
-
-* If an HTML tag has an attribute `markdown="span"`, then the content of the tag is parsed as span
-  level elements.
-
-The following list shows which HTML tags are parsed in which mode by default when `markdown="1"` is
-applied or `parse_block_html` is `true`:
-
-Parse as raw HTML
-:
-        script style math option textarea pre code kbd samp var
-
-    Also, all general XML tags are parsed as raw HTML blocks.
-
-Parse as block-level elements
-:
-        applet button blockquote body colgroup dd div dl fieldset form iframe li
-        map noscript object ol table tbody thead tfoot tr td ul
-
-Parse as span-level elements
-:
-        a abbr acronym address b bdo big cite caption code del dfn dt em
-        h1 h2 h3 h4 h5 h6 i ins kbd label legend optgroup p pre q rb rbc
-        rp rt rtc ruby samp select small span strong sub sup th tt var
-
-> Remember that all span-level HTML tags like `a` or `b` do not start a HTML block! However, the
-> above lists also include span-level HTML tags in the case the `markdown` attribute is used on a
-> tag inside a raw HTML block.
-
-Here is a simple example input and its HTML output with `parse_block_html` set to `false`:
-
-    This is a para.
-    <div>
-    Something in here.
-    </div>
-    Other para.
-^
-    <p>This is a para.</p>
-    <div>
-    Something in here.
-    </div>
-    <p>Other para.</p>
-
-As one can see the content of the `div` tag will be parsed as raw HTML block and left alone.
-However, if the `markdown="1"` attribute was used on the `div` tag, the content would be parsed as
-block-level elements and therefore converted to a paragraph.
-
-You can also use several HTML tags at once:
-
-    <div id="content"><div id="layers"><div id="layer1">
-    This is some text in the `layer1` div.
-    </div>
-    This is some text in the `layers` div.
-    </div></div>
-    This is a para outside the HTML block.
-
-However, remember that if the content of a tag is parsed as block-level elements, the content that
-appears after a start/end tag but on the same line, is processed as if it appears on a new line:
-
-    <div markdown="1">This is the first part of a para,
-    which is continued here.
-    </div>
-
-    <p markdown="1">This works without problems because it is parsed as
-    span-level elements</p>
-
-    <div markdown="1">The end tag is not found because
-    this line is parsed as a paragraph</div>
-
-Since setting `parse_block_html` to `true` can lead to some not wanted behaviour, it is generally
-better to selectively enable or disable block/span-level elements parsing by using the `markdown`
-attribute!
-
-Unclosed block-level HTML tags are correctly closed at the end of the document to ensure correct
-nesting and invalidly used end tags are removed from the output:
-
-    This is a para.
-    <div markdown="1">
-    Another para.
-    </p>
-^
-    <p>This is a para.</p>
-    <div>
-      <p>Another para.</p>
-    </div>
-
-The parsing of processing instructions and XML comments is also supported. The content of both, PIs
-and XML comments, may span multiple lines. The start of a PI/XML comment may only appear at the
-beginning of a line, optionally indented up to three spaces. If there is text after the end of a PI
-or XML comment, it will be parsed as if it appears on a separate line. kramdown syntax in PIs/XML
-comments is not processed:
-
-    This is a para.
-    <!-- a *comment* -->
-    <? a processing `instruction`
-       spanning multiple lines
-    ?> First part of para,
-    continues here.
 
 ### XML References
 
@@ -979,11 +816,6 @@ Notes:
 
 * The link title may not contain its delimiters and may not be empty.
 
-* Additional link attributes can be added by using a [span IAL](#span-ials) after the inline link,
-  for example:
-
-      This is a [link](http://example.com){:hreflang="de"}
-
 ### Reference Links
 
 To create a reference style link, you need to surround the link text with square brackets (as with
@@ -1000,9 +832,6 @@ If you don't specify a link identifier (i.e. only use empty square brackets) or 
 second pair of square brackets, the link text is converted to a valid link identifier by removing
 all invalid characters and inserting spaces for line breaks. If there is a link definition found for
 the link identifier, a link will be created. Otherwise the text is not converted to a link.
-
-As with inline links, additional link attributes can be added by using a [span IAL](#span-ials)
-after the reference link.
 
 ### Link Definitions
 
@@ -1036,12 +865,6 @@ you can escape the colon after the link identifier:
 
     [Room 100]: link_to_room_100.html
 
-Although link definitions are non-content block-level elements, [block IALs](#block-ials) can be
-used on them to specify additional attributes for the links:
-
-    [linkid]: http://example.com
-    {:hreflang="de"}
-
 ### Images
 
 Images can be specified via a syntax that is similar to the one used by links. The difference is
@@ -1066,7 +889,7 @@ image width and height:
 
 ## Emphasis
 
-kramdown supports two types of emphasis: light and strong emphasis. Text parts that are surrounded
+Mmark supports two types of emphasis: light and strong emphasis. Text parts that are surrounded
 with single asterisks `*` or underscores `_` are treated as text with light emphasis, text parts
 surrounded with two asterisks or underscores are treated as text with strong emphasis. Surrounded
 means that the starting delimiter must not be followed by a space and that the stopping delimiter
@@ -1082,22 +905,6 @@ Here is an example for text with light and strong emphasis:
 The asterisk form is also allowed within a single word:
 
     This is un*believe*able! This d_oe_s not work!
-
-Text can be marked up with both light and strong emphasis, possibly using different delimiters.
-However, it is not possible to nest strong within strong or light within light emphasized text:
-
-    This is a ***text with light and strong emphasis***.
-    This **is _emphasized_ as well**.
-    This *does _not_ work*.
-    This **does __not__ work either**.
-
-If one or two asterisks or underscores are surrounded by spaces, they are treated literally. If you
-want to force the literal meaning of an asterisk or an underscore you can backslash-escape it:
-
-    This is a * literal asterisk.
-    These are ** two literal asterisk.
-    As \*are\* these!
-
 
 ## Code Spans
 
@@ -1115,25 +922,11 @@ You can insert one optional space after the starting and before the ending delim
 are not used in the output). For example:
 
     Here is a literal `` ` `` backtick.
-    And here is ``  `some`  `` text (note the two spaces so that one is left
-    in the output!).
-
-A single backtick surrounded by spaces is treated as literal backtick. If you want to force the
-literal meaning of a backtick you can backslash-escape it:
-
-    This is a ` literal backtick.
-    As \`are\` these!
-
-As with [code blocks](#language-of-code-blocks) you can set the language of a code span by using an
-[IAL](#inline-attribute-lists):
-
-    This is a Ruby code fragment `x = Class.new`{:.language-ruby}
 
 ## BCP 14/RFC 2119 Keywords
 
 If an RFC 2119 word is found enclosed in `**` it will be rendered
 as an `<bcp14>` element: i.e. `**MUST**` becomes `<bcp14>MUST</bcp14>`.
-
 
 ## HTML Spans
 
@@ -1220,13 +1013,12 @@ has to be put directly before a block-level element of which the attributes shou
 The full syntax is: `{#id .class key="value"}`. Values may be omitted `{.class}` is valid
 as well. IAL are processed for the following elements:
 
-* Table
-* Code Block
-* Fenced Code Block
-* List (any type)
-* Section Header
-* Image
-* Quote
+* Tables
+* Code Blocks and Fenced Code Block
+* Lists
+* Headers
+* Images
+* Quotes
 
 Here are some examples for IALs:
 
