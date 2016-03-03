@@ -464,18 +464,11 @@ Outputs:
 
 ### Definition Lists
 
-Definition lists allow you to assign one definition to one term. (Multiple definitions and
-terms is not supported, yet).
+Definition lists allow you to assign one definition to one term. Multiple definitions are supported.
 
 A definition list is started when a normal paragraph is followed by a line with a definition marker
-(a colon which may be optionally indented up to three spaces), then at least one space.
-The line with the definition marker may optionally be
-separated from the preceding paragraph by a blank line. The leading tabs or spaces are stripped away
-from this first line of the definition to allow for a nice alignment with the following definition
-content. Each line of the preceding paragraph is taken to be a term and the lines separately parsed
-as span-level elements.
-
-The following is a simple definition list:
+(a colon which may be optionally indented up to three spaces), then at least one space. The
+following is a simple definition list:
 
     Mmark
     : A Markdown-superset converter
@@ -483,50 +476,7 @@ The following is a simple definition list:
     Black Friday
     :     Another Markdown-superset converter
 
-The column number of the first non-space character which appears after a definition marker on the
-same line specifies the indentation that has to be used for the following lines of the definition.
-If there is no such character, the indentation that needs to be used is four spaces or one tab.
-Indented lines may be followed by lines containing text with any amount of indentation due to [line
-wrapping](#line-wrapping). Note, however, that in addition to the rules outlined in the section
-about line wrapping, a list item also ends when a line with another definition marker is encountered.
-
-The indentation is stripped from the definition and it (note that the definition naturally also
-contains the content of the line with the definition marker) is processed as text containing block
-level elements. If there is more than one definition, all other definition markers for the term may
-be indented up to three spaces or the number of spaces used for the indentation of the last
-definition minus one, whichever number is smaller. For example:
-
-    definition term 1
-    definition term 2
-    : This is the first line. Since the first non-space characters appears in
-    column 3, all other lines have to be indented 2 spaces (or lazy syntax may
-      be used after an indented line). This tells kramdown that the lines
-      belong to the definition.
-    :       This is the another definition for the same term. It uses a
-            different number of spaces for indentation which is okay but
-            should generally be avoided.
-       : The definition marker is indented 3 spaces which is allowed but
-         should also be avoided.
-
-So, while the above is possible and creates a definition list with two terms and three definitions
-for them, it is not advised to use different (definition marker and definition) indents in the same
-definition list as well as lazy indentation!
-
-The definition for a term is made up of text and/or block-level elements. If a definition is *not*
-preceded by a blank line, the first part of the definition will just be text if it would be a
-paragraph otherwise:
-
-    definition term
-    : This definition will just be text because it would normally be a
-      paragraph and the there is no preceding blank line.
-
-    4spaces!  > although the definition contains other block-level elements
-
-    : This definition *will* be a paragraph since it is preceded by a
-      blank line.
-
-The rules about having any block-level element as first element in a list item also apply to a
-definition.
+The definition for a term is made up of text and/or block-level elements.
 
 ## Tables
 
