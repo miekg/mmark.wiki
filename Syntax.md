@@ -35,7 +35,7 @@ The title block itself is entirely prefixed with `%` at the beginning of the lin
 % Title = "My Awesome Title"
 ~~~~
 
-or
+Or
 
 ~~~
 %%%
@@ -52,6 +52,9 @@ Indentation does not matter, so this is also legal:
 Doing so make the title block look good in Github (which does not know how to render such a block).
 
 ### Elements of the Title Block
+
+PI:
+:   Process Instructions ...
 
 TODO
 
@@ -118,9 +121,7 @@ a second header: `# 3` will become `section-3-1`.
 
 Paragraphs are the most used block-level elements. One or more consecutive lines of text are
 interpreted as one paragraph. The first line of a paragraph may be indented up to three spaces, the
-other lines can have any amount of indentation because paragraphs support line wrapping. In addition
-to the rules outlined in the section about line wrapping, a paragraph ends when a definition list
-line is encountered.
+other lines can have any amount of indentation.
 
 You can separate two consecutive paragraphs from each other by using one or more blank lines. Notice
 that a line break in the source does not mean a line break in the output. If you want to have an
@@ -129,33 +130,39 @@ however, that a line break on the last text line of a paragraph is not possible.
 
 ## Captions
 
-Table [](#Tables) and figure/code block captions. For tables add the string
-`Table: caption text` after the table, this will be rendered as an caption. For
-code blocks you'll need to use `Figure: `
+Mmark supports caption below tables [](#tables), codeblocks [](#code-blocks) and [](block-quotes).
+Each of the elements has their own caption string: `Table:`, `Figure:` and `Quote:` respectively.
+For a table:
 
      Name    | Age
      --------|-----:
      Bob     | 27
      Alice   | 23
-     Table: This is a table.
+     Table: This is the table caption.
 
- Or for a code block:
+Or for a code block:
 
-     ``` go
+     ~~~ go
      func getTrue() bool {
          return true
      }
-     ```
-     Figure: Look! A Go function.
+     ~~~
+     Figure: This is a caption for a code block.
 
-After a block quote [](#blockquotes) you can optionally use
-`Quote: http://example.org -- John Doe`, where
-the quote will be attributed to John Doe, pointing to the URL:
+And for a quote:
 
      > Ability is nothing without opportunity.
-     Quote: http://example.com -- Napoleon Bonaparte
+     Quote: https://example.com -- Napoleon Bonaparte
 
-blockquotes, tables, code block, figures. See respective ...
+Where the quote will be attributed to Napoleon Bonaparte, pointing to the URL.
+The string ` -- ` is important here, as it separates to two parts.
+
+## Comments
+
+HTML comments are detected and copied to the final output form. There is one exception.
+*If* a comments has the following structure: `<!--  Miek Gieben -- really? -->`, i.e. two strings
+ separated with ` -- `, this will be converted to a `cref` with the `source` attribute set to "Miek
+ Gieben" and the comment text set to "really?".
 
 ## Blockquotes
 
@@ -196,9 +203,7 @@ will have to be indented with five spaces, like this:
 
 ## Asides
 
-Any paragraph prefixed with `A>` .
-
-
+Any paragraph prefixed with `A>` will become an aside.
 
 ## Code Blocks
 
@@ -207,14 +212,9 @@ no syntax is parsed within a code block.
 
 ### Standard Code Blocks
 
-A code block can be started by using four spaces or one tab and then the text of the code block. All
-following lines containing text, whether they adhere to this syntax or not, belong to the code block
-because code blocks support [line wrapping](#line-wrapping)). A wrapped code line is automatically
-appended to the preceding code line by substituting the line break with a space character. The
-indentation (four spaces or one tab) is stripped from each line of the code block.
-
-> The original Markdown syntax does not allow line wrapping in code blocks.
-{: .markdown-difference}
+A code block can be started by using four spaces and then the text of the code block. All
+following lines containing text must be indented by four spaces as well.
+The indentation is stripped from each line of the code block.
 
 Note that consecutive code blocks that are only separate by [blank lines](#blank-lines) are merged
 together into one code block:
@@ -223,18 +223,13 @@ together into one code block:
 
         This text belongs to the same code block.
 
-If you want to have one code block directly after another one, you need to use an [EOB
-marker](#eob-marker) to separate the two:
+If you want to have one code block directly after another one, just put a comment in between:
 
         Here comes some code
-    ^
+    <!-- nope -->
         This one is separate.
 
 ### Fenced Code Blocks
-
-> This alternative syntax is not part of the original Markdown syntax. The idea and syntax comes
-> from the [PHP Markdown Extra] package.
-{: .markdown-difference}
 
 kramdown also supports an alternative syntax for code blocks which does not use indented blocks but
 delimiting lines. The starting line needs to begin with three or more tilde characters (`~`) and the
@@ -852,31 +847,56 @@ comments is not processed:
     ?> First part of para,
     continues here.
 
+### XML References
+
+Any XML reference fragment included *before* the back matter, can be used as a citation reference.
+The syntax of the XML is defined in [RFC 7749](https://tools.ietf.org/html/rfc7749#section-2.30).
+The `anchor` defined can be used in the citation, in the example below that would be `[@pandoc]`.
+
+~~~
+<reference anchor='pandoc' target='http://johnmacfarlane.net/pandoc/'>
+    <front>
+        <title>Pandoc, a universal document converter</title>
+        <author initials='J.' surname='MacFarlane' fullname='John MacFarlane'>
+            <organization>University of California, Berkeley</organization>
+            <address>
+                <email>jgm@berkeley.edu</email>
+                <uri>http://johnmacfarlane.net/</uri>
+            </address>
+        </author>
+        <date year='2006' />
+    </front>
+</reference>
+~~~
+
+
 ## Indices
 
-Using `(((item, subitem)))` syntax. To make `item` primary, use
-an `!`: `(((!item, subitem)))`. Just `(((item)))` is allowed as well.
+Defining indices allows you to create an index. The define an index use the `(((item, subitem)))`
+syntax. To make `item` primary, use an `!`: `(((!item, subitem)))`. Just `(((item)))` is allowed as
+well.
 
 ## Citations
-Using the citation syntax from pandoc `[@RFC2535 p. 23]`, the
-citation can either be informative (default) or normative, this can be indicated
-by using the `?` or `!` modifier: `[@!RFC2535]`. Use `[-@RFC1000]` to add the
-citation to the references, but suppress the output in the document.
-The highest modifier seen determines the final type, i.e. once a citation is
-declared normative it will stay normative, but informative will be upgraded
-to normative.
 
-If you reference an RFC or I-D the reference will be constructed
-automatically. For I-Ds you may need to add a draft sequence number, which
-can be done as such: `[@?I-D.blah#06]`. If you have other references
-you can include the raw XML in the document (before the `{backmatter}`).
-Also see **XML references**.
+Mmark uses the citation syntax from Pandoc: `[@RFC2535 p. 23]`, the citation can either be
+informative (default) or normative, this can be indicated by using the `?` or `!` modifier:
+`[@!RFC2535]`. Use `[-@RFC1000]` to add the citation to the references, but suppress the output in
+the document.
 
-If you reference an I-D without a sequence number it will create a reference
-to the *last* I-D in citation index.
+The "highest" modifier seen determines the final type, i.e. once a citation is declared normative it
+will stay normative, but informative one will be "upgraded" to normative.
 
-Once a citation has been defined (i.e. the reference anchor is known to mmark)
-you can use `@RFC2535` is a shortcut for the citation.
+If you reference an RFC or I-D the reference will be added automatically.
+
+For I-Ds you may want to add a draft sequence number, which can be done as such: `[@?I-D.blah#06]`.
+If you reference an I-D *without* a sequence number it will create a reference to the *last* I-D in
+citation index.
+
+Once a citation has been defined (i.e. the reference anchor is known to Mmark) you can use
+`@RFC2535` as a shortcut for the citation.
+
+If you have (other) references that are not automatically added, you can include the raw XML in the
+document (before the `{backmatter}`). Also see [](#xml-references).
 
 ## Short References
 
@@ -1109,7 +1129,7 @@ As with [code blocks](#language-of-code-blocks) you can set the language of a co
 
     This is a Ruby code fragment `x = Class.new`{:.language-ruby}
 
-## BCP 14
+## BCP 14/RFC 2119 Keywords
 
 If an RFC 2119 word is found enclosed in `**` it will be rendered
 as an `<bcp14>` element: i.e. `**MUST**` becomes `<bcp14>MUST</bcp14>`.
@@ -1119,57 +1139,9 @@ as an `<bcp14>` element: i.e. `**MUST**` becomes `<bcp14>MUST</bcp14>`.
 
 HTML tags cannot only be used on the block-level but also on the span-level. Span-level HTML tags
 can only be used inside one block-level element, it is not possible to use a start tag in one block
-level element and the end tag in another. Note that only correct XHTML is supported! This means that
-you have to use, for example, `<br />` instead of `<br>` (although kramdown tries to fix such errors
-if possible).
-
-By default, kramdown parses kramdown syntax inside span HTML tags. However, this behaviour can be
-configured with the `parse_span_html` option. If this is set to `true`, then syntax parsing in HTML
-spans is enabled, if it is set to `false`, parsing is disabled. It is also possible to
-enable/disable syntax parsing on a tag per tag basis using the `markdown` attribute:
-
-* If an HTML tag has an attribute `markdown="0"`, then no parsing (except parsing of HTML span tags)
-  is done inside that HTML tag.
-
-* If an HTML tag has an attribute `markdown="1"`, then the content of the tag is parsed as span
-  level elements.
-
-* If an HTML tag has an attribute `markdown="block"`, then a warning is issued because HTML spans
-  cannot contain block-level elements and the attribute is ignored.
-
-* If an HTML tag has an attribute `markdown="span"`, then the content of the tag is parsed as span
-  level elements.
-
-The content of a span-level HTML tag is normally parsed as span-level elements. Note, however, that
-some tags like `<script>` are not parsed, i.e. their content is not modified.
-
-Processing instructions and XML comments can also be used (their content is not parsed). However, as
-with HTML tags the start and the end have to appear in the same block-level element.
-
-Span-level PIs and span-level XML comments as well as general span-level HTML and XML tags have to
-be preceded by at least one non whitespace character on the same line so that kramdown correctly
-recognizes them as span-level element and not as block-level element. However, all span HTML tags,
-i.e. `a`, `em`, `b`, ..., (opening or closing) can appear at the start of a line.
-
-Unclosed span-level HTML tags are correctly closed at the end of the span-level text to ensure
-correct nesting and invalidly used end tags or block HTML tags are removed from the output:
-
-    This is </invalid>.
-
-    This <span>is automatically closed.
-^
-    <p>This is .</p>
-
-    <p>This <span>is automatically closed.</span></p>
-
-Also note that one or more consecutive new line characters in an HTML span tag are replaced by a
-single space, for example:
-
-    Link: <a href="some
-    link">text</a>
-^
-    <p>Link: <a href="some link">text</a></p>
-
+level element and the end tag in another. If it looks like a syntactically correct HTML tag-pair
+Mmark will leave it alone. Note that for XML output the tags and anything inside are stripped
+from the output.
 
 ## Footnotes
 
@@ -1241,116 +1213,32 @@ colon:
 
     *[HTML]\: HyperTextMarkupLanguage
 
-# Non-content elements
-
-This section describes the non-content elements that are used in kramdown documents, i.e. elements
-that don't provide content for the document but have other uses such as separating block-level
-elements or attaching attributes to elements.
-
-Three non-content block-level elements are not described here because they fit better where they
-are:
-
-* [link definitions](#link-definitions)
-* [footnote definitions](#footnotes)
-* [abbreviation definition](#abbreviations)
-* [comments](#comments)
-
-## Comments
-
-    `<!-- blaat -->`
-
-## Attribute List Definitions
-
-This is an implementation of [Maruku]'s feature for adding attributes to block-level
-elements (the naming is also taken from Maruku). This block-level element is used to define
-attributes which can be referenced later. The [Block Inline Attribute List](#block-ials) is used to
-attach attributes to a block-level element and the [Span Inline Attribute List](#span-ials) is used
-to attach attributes to a span-level element.
-
-Following are some examples of attribute lists and afterwards comes the syntax
-explanation:
-
-    {#myid .my-class}
-    {#id-of-other title="hallo you"}
-    {key="value \" with quote" and other='quote brace \}'}
-
-An ALD line has the following structure:
-
-* a left brace, optionally preceded by up to three spaces,
-* followed by a colon, the reference name and another colon,
-* followed by attribute definitions (allowed characters are backslash-escaped closing braces or any
-  character except a not escaped closing brace),
-* followed by a closing brace and optional spaces until the end of the line.
-
-The reference name needs to start with a word character or a digit, optionally followed by other
-word characters, digits or dashes.
-
-There are four different types of attribute definitions which have to be separated by one or more
-spaces:
-
-key-value pairs
-
-: A key-value pair is defined by a key name, which must follow the rules for reference names, then
-  an equal sign and then the value in single or double quotes. If you need to use the value
-  delimiter (a single or a double quote) inside the value, you need to escape it with a backslash.
-  Key-value pairs can be used to specify arbitrary attributes for block or span-level elements. For
-  example, a key-value pair looks like `key1="bef \"quoted\" aft"` or `title='This is a title'`.
-
-ID name
-
-: An ID name is defined by using a hash and then the identifier name which needs to start with an
-  ASCII alphabetic character (A-Z or a-z), optionally followed by other ASCII characters, digits,
-  dashes or colons. This is a short hand for the key-value pair `id="IDNAME"` since this is often
-  used. The ID name specifies the unique ID of a block or span-level element. For example, an ID
-  name looks like `#myid`.
-
-class names
-
-: A class name is defined by using a dot and then the class name. This is (almost, but not quite) a
-  short hand for the key-value pair `class="class-name"`. Almost because it actually means that the
-  class name should be appended to the current value of the `class` attribute. The following ALDs
-  are all equivalent:
-
-      {:id: .cls1 .cls2}
-      {:id: class="cls1" .cls2}
-      {:id: class="something" class="cls1" .cls2}
-      {:id: class="cls1 cls2"}
-
-As can be seen from the example of the class names, attributes that are defined earlier are
-overwritten by ones with the same name defined later.
-
-> Also, everything in the attribute definitions part that does not match one of the above four types
-> is ignored.
-{:.information}
-
-If there is more than one ALD with the same reference name, the attribute definitions of all the
-ALDs are processed like they are defined in one ALD.
-
-
 ## Inline Attribute Lists
 
-These elements are used to attach attributes to another element.
+This block-level element is used to attach attributes to another block-level element. An IAL
+has to be put directly before a block-level element of which the attributes should be attached.
+The full syntax is: `{#id .class key="value"}`. Values may be omitted `{.class}` is valid
+as well. IAL are processed for the following elements:
 
-### Block Inline Attribute Lists   {#block-ials}
+* Table
+* Code Block
+* Fenced Code Block
+* List (any type)
+* Section Header
+* Image
+* Quote
 
-This block-level element is used to attach attributes to another block-level element. A block inline
-attribute list (block IAL) has the same structure as an [ALD](#attribute-list-definitions) except
-that the colon/reference name/colon part is replaced by a colon. A block IAL (or two or more block
-IALs) has to be put directly before or after the block-level element to which the attributes should
-be attached. If a block IAL is directly after *and* before a block-level element, it is applied to
-preceding element. The block IAL is ignored in all other cases, for example, when the block IAL is
-surrounded by blank lines.
+Here are some examples for IALs:
 
-Key-value pairs of an IAL take precedence over equally named key-value pairs in referenced ALDs.
-
-Here are some examples for block IALs:
-
-    A simple paragraph with an ID attribute.
-    {: #para-one}
-
+    {title="The blockquote title"}
+    {#myid}
     > A blockquote with a title
-    {:title="The blockquote title"}
-    {: #myid}
 
-    {:.ruby}
+    {.go}
         Some code here
+
+# Bugs
+
+*  Citations must be included in the text before the `{backmatter}` starts. Otherwise they are not available in the appendix.
+*  Inline Attribute Lists must be given *before* the block element.
+*  Multiple terms and definitions are not supported in definition lists.
