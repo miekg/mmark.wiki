@@ -24,7 +24,7 @@ From there we zoom in on the smaller parts that make up a document.
 ## Title Block
 
 A title block contain a document's meta data; title, authors, date and other elements. The elements
-that can be specified our copied from the [XML2RFC v2
+that can be specified are copied from the [XML2RFC v2
 standard](https://tools.ietf.org/html/rfc7749). More on these below. The complete title block is
 specified in [TOML](https://github.com/toml-lang/toml).
 
@@ -60,8 +60,11 @@ TODO
 
 ## Including Files
 
-Including other files can be with `{{<filename>}}`, if the path of `<filename>` is *not* absolute,
-the filename is taken relative to *working directory* of the Mmark process.
+Including other files can done be with `{{<filename>}}`, if the path of `<filename>` is *not*
+absolute, the filename is taken relative to *working directory* of the Mmark process.
+
+There is also special syntax for including (parts of) source code from other files. See
+[](#including-code-fragments) for the details.
 
 ## Document Divisions
 
@@ -85,7 +88,9 @@ In Mmark you signify it by using the special header syntax: `.# Abtract`. Note t
 must be (when lowercased) "abstract". `.# Preface` is another special header that is supported.
 
 If you use a special header and the name is not "Abstract" or "Preface" it is considered a
-[note](https://tools.ietf.org/html/rfc7749#section-2.24).
+[note](https://tools.ietf.org/html/rfc7749#section-2.24), a  numberless section.
+
+IDs `{#id}` after the title are supported.
 
 ## Headers
 
@@ -134,13 +139,13 @@ Mmark supports caption below tables [](#tables), codeblocks [](#code-blocks) and
 Each of the elements has their own caption string: `Table:`, `Figure:` and `Quote:` respectively.
 For a table:
 
-    ~~~
+~~~
      Name    | Age
      --------|-----:
      Bob     | 27
      Alice   | 23
      Table: This is the table caption.
-    ~~~
+~~~
 
 Or for a code block:
 
@@ -163,8 +168,8 @@ The string ` -- ` is important here, as it separates to two parts.
 
 HTML comments are detected and copied to the final output form. There is one exception.
 *If* a comments has the following structure: `<!--  Miek Gieben -- really? -->`, i.e. two strings
- separated with ` -- `, this will be converted to a `cref` with the `source` attribute set to "Miek
- Gieben" and the comment text set to "really?".
+separated with ` -- `, this will be converted to a `cref` with the `source` attribute set to "Miek
+Gieben" and the comment text set to "really?".
 
 ## Blockquotes
 
@@ -201,16 +206,27 @@ will have to be indented with five spaces, like this:
 
     > A code block:
     >
-    >     ruby -e 'puts :works'
+    >     func main() {}
+
+### Captions
+
+Directly below a quote block you may specify a "caption" which adds attribution to the above quote.
+
+     > Ability is nothing without opportunity.
+     Quote: https://example.com -- Napoleon Bonaparte
+
+Where the quote will be attributed to Napoleon Bonaparte, pointing to the URL. The string ` -- ` is
+important here, as it separates to two parts. A `Quote:` without a string containing ` -- ` is
+ignored (currently - this may change in the future).
 
 ## Asides
 
-Any paragraph prefixed with `A>` will become an aside.
+Any text prefixed with `A>` will become an
+[aside](https://developer.mozilla.org/en/docs/Web/HTML/Element/aside).
 
 ## Code Blocks
 
-Code blocks can be used to represent verbatim text like markup, HTML or a program fragment because
-no syntax is parsed within a code block.
+Code blocks can be used to represent verbatim text like markup, HTML or a program fragment.
 
 ### Standard Code Blocks
 
@@ -218,8 +234,7 @@ A code block can be started by using four spaces and then the text of the code b
 following lines containing text must be indented by four spaces as well.
 The indentation is stripped from each line of the code block.
 
-Note that consecutive code blocks that are only separate by [blank lines](#blank-lines) are merged
-together into one code block:
+Note that consecutive code blocks that are only separate by are merged together into one code block:
 
         Here comes some code
 
@@ -252,9 +267,6 @@ example:
     ~~~~~~~~
     ~~~~~~~~~~~~~~~~~~
 
-This type of code block is especially useful for copy-pasted code since you don't need to indent the
-code.
-
 ### Language of Code Blocks
 
     ~~~ ruby
@@ -263,37 +275,108 @@ code.
     end
     ~~~
 
-**Subfigures**, any paragraph prefix with `F>` will wrap all images and
-code in a single figure.
+### Captions
+
+Figure:
 
 ### Callouts
-In codeblocks you can use `<number>` to create a callout, later you can
-reference it:
 
-             Code  <1>
-             More  <1>
-             Not a callout \<3>
+In codeblocks you can use the syntax angle bracket - number - angle bracket: `<number>` to create
+a callout. Such callouts can be referenced in the text after the code block. An example, where
+we first create a code block with 2 callouts and then reference the callouts in the text:
 
-         As you can see in <1> but not in \<1>. There is no <3>.
+~~~
+{callout="yes"}
+    Code  <1>
+    More  <1>
+    Not a callout \<3>
 
- You can escape a callout with a backslash. The backslash will be removed
- in the output (both in source code and text). The callout identifiers will be remembered until
- the next code block. The above would render as:
+As you can see in <1> but not in \<1>. There is no <3>.
+~~~
+This would be rendered:
 
-                 Code <1>
-                 Code <2>
-                 Not a callout <3>
+~~~
+     Code <1>
+     Code <2>
+     Not a callout <3>
 
-             As you can see in (1, 2) but not in <1>. There is no <3>.
+As you can see in (1, 2) but not in <1>. There is no <3>.
+~~~
 
- Note that callouts are only detected with the IAL `{callout="yes"}` or any other
- non-empty value is defined before the code block.
- Now, you don't usually want to clobber your source code with callouts as this will
- lead to code that does not compile. To fix this the callout needs to be placed
- in a comment, but then your source show useless empty comments. To fix this mmark
- can optionally detect (and remove!) the comment and the callout, leaving your
- example pristine. This can be enabled by setting `{callout="//"}` for instance.
- The allowed comment patterns are `//`, `#`, `/*`, `%`, `;`.
+You can escape a callout with a backslash. The backslash will be removed in the output (both in
+source code and text). The callout identifiers will be *remembered* until the next code block.
+
+Note that callouts are only detected with the [IAL](#inline-attribute-lists)
+`{callout="yes"}` or any other non-empty value is defined before the code block.
+
+Using callouts in source code examples will lead to code examples that do not compile.
+To fix this the callout needs to be placed in a comment, but then your source show useless empty comments.
+To fix this Mmark can optionally detect (and remove!) the comment from the callout, leaving your
+example pristine. This can be enabled using the [IAL](#inline-attribute-lists): `{callout="//"}`.
+The allowed comment patterns are `//`, `#`, `/*`, `%`, `;`.
+
+Prefixing code with a string on each line is possible with the IAL `prefix`:
+
+~~~
+{prefix="S: "}
+line1
+line2
+~~~
+Results in
+~~~
+S: line1
+S: line2
+~~~
+
+### Including code fragments
+
+This borrows from the Go present tool, which got its inspiration from the Sam editor. The syntax
+used in Mmark was gleaned from leanpub, but the syntax presented here is more powerful than the one
+used by leanpub.
+
+Using the syntax: `<{{code/hello.c}}[address]`, the file `code/hello.c` will be included into the
+document as a code block. With `[address]` you can describe what the line number you want
+to include. The address syntax is described in <https://godoc.org/golang.org/x/tools/present/>, the
+OMIT keyword in the code also works.
+
+Including a code snippet will look like this:
+
+~~~
+<{{test.go}}[/START OMIT/,/END OMIT/]
+~~~
+
+Where `test.go` looks like this:
+
+``` go
+tedious_code = boring_function()
+// START OMIT
+interesting_code = fascinating_function()
+// END OMIT
+```
+
+Captioning works as well:
+
+~~~
+<{{test.go}}[/START OMIT/,/END OMIT/]
+Figure: A sample function.
+~~~
+
+And the entire "address" may be omitted: `<{{test.go}}`. This includes the entire file.
+
+The `prefix` IAL can be used:
+
+~~~
+{prefix="S: "}
+<{{test.go}}
+~~~
+
+Will cause `test.go` to be included with each line being prefixed with `S: `.
+
+## Figures and Subfigures
+
+Any paragraph prefix with `F>` will wrap all images and
+code in a single figure.
+
 
 ## Lists
 
@@ -336,49 +419,6 @@ Since the content of a list item can contain block-level elements, you can do th
 
     *   Second item
 
-However, there is a problem when you want to have a code block immediately after a list item. You
-can use an EOB marker to circumvent this problem:
-
-    *   This is a list item.
-
-        The second para of the list item.
-    ^
-        A code block following the list item.
-
-You can have any block-level element as first element in a list item. However, as described above,
-the leading tabs or spaces of the line with the list item marker are stripped away. This leads to a
-problem when you want to have a code block as first element. The solution to this problem is the
-following construct:
-
-    *
-            This is a code block (indentation needs to be 4(1)+4(1)
-            spaces (tabs)).
-{: .show-whitespaces .ws-lr}
-
-Note that the list marker needs to be followed with at least one space or tab! Otherwise the line is
-not recognized as the start of a list item but interpreted as a paragraph containing the list
-marker.
-
-If you want to have one list directly after another one (both with the same list type, i.e. ordered
-or unordered), you need to use an EOB marker to separate the two:
-
-    * List one
-    ^
-    * List two
-
-Since paragraphs support [line wrapping](#line-wrapping), it would usually not be possible to create
-compact nested list, i.e. a list where the text is not wrapped in paragraphs because there is no
-blank line but a sub list after it:
-
-    *   This is just text.
-        * this is a sub list item
-          * this is a sub sub list item
-    * This is just text,
-        spanning two lines
-      * this is a nested list item.
-
-However, this is an often used syntax and is therefore support by Mmark.
-
 If you want to start a paragraph with something that looks like a list item marker, you need to
 escape it. This is done by escaping the period in an ordered list or the list item marker in an
 unordered list:
@@ -397,12 +437,12 @@ An example list is started when the identifier is the first word on a line:
 
     (@lista)  This is the start of an example list.
 
-Note there must be two spaces after the identifer and the text of the list item.
+Note there must be two spaces after the identifier and the text of the list item.
 You can then reference the list with `(@lista`).
 
     (@lista)  This is another list item.
 
-Evert time you reference a list it will point to the last list item, for example:
+Every time you reference a list it will point to the last list item, for example:
 
     (@good)  This is a good example.
 
@@ -487,7 +527,6 @@ paragraph otherwise:
 
 The rules about having any block-level element as first element in a list item also apply to a
 definition.
-
 
 ## Tables
 
@@ -743,7 +782,7 @@ document (before the `{backmatter}`). Also see [](#xml-references).
 ## Short References
 
 Internal references use the syntax `[](#id)`, usually the need for the title within the brackets is
-not needed, so mmark has the shorter syntax `(#id)` to cross reference in the document.
+not needed, so Mmark has the shorter syntax `(#id)` to cross reference in the document.
 
 Example:
 
