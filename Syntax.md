@@ -134,11 +134,13 @@ Mmark supports caption below tables [](#tables), codeblocks [](#code-blocks) and
 Each of the elements has their own caption string: `Table:`, `Figure:` and `Quote:` respectively.
 For a table:
 
+    ~~~
      Name    | Age
      --------|-----:
      Bob     | 27
      Alice   | 23
      Table: This is the table caption.
+    ~~~
 
 Or for a code block:
 
@@ -386,36 +388,39 @@ unordered list:
 
 ## Example lists
 
-An example lists is a document wide list that is subsequently numbered throughout the document.
+An example lists is a document wide list that is subsequently numbered throughout the document. This
+is the example list syntax [from
+pandoc](http://johnmacfarlane.net/pandoc/README.html#extension-example_lists). References to example
+lists work as well.
 
+An example list is started when the identifier is the first word on a line:
 
-a list that is started with `(@good)` is subsequently
-numbered i   throughout the document. First use is rendered `(1)`, the
-second one `(2)` and so on. You can reference the last item of the list with
-p`(@good)`.
+    (@lista)  This is the start of an example list.
 
-This is the example list syntax
-[from pandoc](http://johnmacfarlane.net/pandoc/README.html#extension-example_lists). References
-to example lists work as well. Note that an example list always needs to have an identifier,
-`(@good)` works, `(@)` does not. You start an example list when the indentifier
-is the first word on a line.
+Note there must be two spaces after the identifer and the text of the list item.
+You can then reference the list with `(@lista`).
 
-Example:
+    (@lista)  This is another list item.
+
+Evert time you reference a list it will point to the last list item, for example:
 
     (@good)  This is a good example.
 
-    As (@good) illustrates, ...
+    As (@good) illustrates
 
     (@good)  Another example.
+
+    As (@good) also illustrates
 
 Outputs:
 
     (1)  This is a good example.
 
-    As (1) illustrates, ...
+    As (1) illustrates
 
     (2)  Another example.
 
+    As (2) also illustrates
 
 ### Definition Lists
 
@@ -991,9 +996,6 @@ referenced footnote definitions will be placed at the end of the kramdown docume
 footnote definitions are ignored. If more than one footnote definitions have the same footnote name,
 all footnote definitions but the last are ignored.
 
-Although footnote definitions are non-content block-level elements, [block IALs](#block-ials) can be
-used on them to attach attributes. How these attributes are used depends on the converter.
-
 ## Abbreviations
 
 See <https://michelf.ca/projects/php-markdown/extra/#abbr>, any text defined by:
@@ -1014,11 +1016,14 @@ The full syntax is: `{#id .class key="value"}`. Values may be omitted `{.class}`
 as well. IAL are processed for the following elements:
 
 * Tables
-* Code Blocks and Fenced Code Block
+* Code Blocks and Fenced Code Blocks
 * Lists
 * Headers
 * Images
 * Quotes
+
+For all other elements they are ignored, but not discarded. This means they will be applied to the
+next element that *does* use the IALs!
 
 Here are some examples for IALs:
 
