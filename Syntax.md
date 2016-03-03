@@ -21,8 +21,6 @@ This document is loosely based on the excellent syntax document from kramdown.
 In this document we start at the highest level, i.e. the title block and coarse document structure.
 From there we zoom in on the smaller parts that make up a document.
 
-Following is the complete syntax definition for all elements Mmark supports.
-
 ## Title Block
 
 A title block contain a document's meta data; title, authors, date and other elements. The elements
@@ -379,14 +377,6 @@ unordered list:
     1984\. It was great
     \- others say that, too!
 
-As mentioned at the beginning, an optional IAL for applying attributes to a list item can be used
-after the list item marker:
-
-    * {:.cls} This item has the class "cls".
-      Here continues the above paragraph.
-
-    * This is a normal list item.
-
 ## Example lists
 a list that is started with `(@good)` is subsequently
 numbered i   throughout the document. First use is rendered `(1)`, the
@@ -396,16 +386,12 @@ second one `(2)` and so on. You can reference the last item of the list with
 
 ### Definition Lists
 
-> This syntax feature is not part of the original Markdown syntax. The idea and syntax comes from
-> the [PHP Markdown Extra] package.
-{: .markdown-difference}
-
-Definition lists allow you to assign one or more definitions to one or more terms.
+Definition lists allow you to assign one definition to one term. (Multiple definitions and
+terms is not supported, yet).
 
 A definition list is started when a normal paragraph is followed by a line with a definition marker
-(a colon which may be optionally indented up to three spaces), then at least one tab or one space,
-optionally followed by an [IAL](#inline-attribute-lists) that should be applied to the list item and
-then the first part of the definition. The line with the definition marker may optionally be
+(a colon which may be optionally indented up to three spaces), then at least one space.
+The line with the definition marker may optionally be
 separated from the preceding paragraph by a blank line. The leading tabs or spaces are stripped away
 from this first line of the definition to allow for a nice alignment with the following definition
 content. Each line of the preceding paragraph is taken to be a term and the lines separately parsed
@@ -882,10 +868,16 @@ you can use `@RFC2535` is a shortcut for the citation.
 
 ## Short References
 
-Internal references use the syntax `[](#id)`,
-usually the need for the title within the brackets is not needed,
-so mmark has the shorter syntax `(#id)` to cross reference in the
-document.
+Internal references use the syntax `[](#id)`, usually the need for the title within the brackets is
+not needed, so mmark has the shorter syntax `(#id)` to cross reference in the document.
+
+Example:
+
+    My header {#header}
+
+    Lorem ipsum dolor sit amet, at ultricies ...
+    See Section (#header).
+
 
 # Text Markup
 
@@ -901,8 +893,12 @@ Use two tildes to make mark text that should be crossed out: `~~crossed out text
 
 ## Super- and subscript
 
-H^20
+For superscript use `^` and for subscripts use `~`. For example:
 
+         H~2~O is a liquid. 2^10^ is 1024.
+
+Inside a super- or subscript you must escape spaces. Thus, if you want the letter P with 'a cat' in
+subscripts, use `P~a\ cat~`, not `P~a cat~`.
 
 ## Links and Images
 
@@ -915,10 +911,13 @@ brackets and the address will be turned into a proper link. The address will be 
 and as link text. For example:
 
     Information can be found on the <http://example.com> homepage.
-    You can also mail me: <me.example@example.com>
+    You can also mail me: <mailto:me@example.com>
 
-It is not possible to specify a different link text using automatic links -- use the other link
-types for this!
+It is not possible to specify a different link text using automatic links, use the other link types
+for this.
+
+Mmark takes this one step further a link ala `https://example.com` will be detected as well even
+without any angle brackets.
 
 
 ### Inline Links
