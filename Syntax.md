@@ -1,10 +1,17 @@
-> WORK IN PROGESS - NOT FINISHED
-
 # Mmark Syntax
 
+> WORK IN PROGRESS
+>
+> A lot of stuff is already here, but there still remains:
+>
+> * tables
+> * subfigures
+> * images
+
 This document describe all the syntax elements that can be used in Mmark. Mmark's syntax
-is based on the standard Markdown syntax. It adds numerous enhancements to make it suitable
-for writing (IETF) Internet Drafts and complete books. It <strike>steals</strike> borrows syntax
+is based on the ["standard" Markdown syntax](https://daringfireball.net/projects/markdown/syntax).
+It adds numerous enhancements to make it suitable
+for writing (IETF) Internet Drafts and even complete books. It <strike>steals</strike> borrows syntax
 elements from [pandoc], [kramdown], [leanpub], [asciidoc], [PHP markdown extra] and [Scholarly
 markdown].
 
@@ -62,11 +69,11 @@ TODO
 
 ## Including Files
 
-Including other files can done be with `{{<filename>}}`, if the path of `<filename>` is *not*
+Including other files can done be with `{{filename}}`, if the path of `filename` is *not*
 absolute, the filename is taken relative to *working directory* of the Mmark process.
 
 There is also special syntax for including (parts of) source code from other files. See
-[](#including-code-fragments) for the details.
+[including code fragments](#including-code-fragments) for the details.
 
 ## Document Divisions
 
@@ -74,6 +81,10 @@ Mmark support three document divisions, front matter, main matter and the back m
 automatically starts the front matter for you *if* the document has a title block. Switching
 divisions can be done with `{frontmatter}`, `{mainmatter}` and `{backmatter}`. This must be the only
 thing on the line.
+
+If the document has a [title block](#title-block) the front matter is already open. Closing the
+front matter can only be done by starting the main matter with `{mainmatter}`. Any open "matters"
+are closed when the document ends.
 
 ## Parts
 
@@ -90,9 +101,9 @@ In Mmark you signify it by using the special header syntax: `.# Abtract`. Note t
 must be (when lowercased) "abstract". `.# Preface` is another special header that is supported.
 
 If you use a special header and the name is not "Abstract" or "Preface" it is considered a
-[note](https://tools.ietf.org/html/rfc7749#section-2.24), a  numberless section.
+[note](https://tools.ietf.org/html/rfc7749#section-2.24): a numberless section.
 
-IDs `{#id}` after the title are supported.
+IDs (`{#id}`) after the title are supported.
 
 ## Headers
 
@@ -137,16 +148,16 @@ however, that a line break on the last text line of a paragraph is not possible.
 
 ## Captions
 
-Mmark supports caption below tables [](#tables), codeblocks [](#code-blocks) and [](block-quotes).
+Mmark supports caption below [tables](#tables), [code blocks](#code-blocks) and [block quotes](#block-quotes).
 Each of the elements has their own caption string: `Table:`, `Figure:` and `Quote:` respectively.
 For a table:
 
 ~~~
-     Name    | Age
-     --------|-----:
-     Bob     | 27
-     Alice   | 23
-     Table: This is the table caption.
+Name    | Age
+--------|-----:
+Bob     | 27
+Alice   | 23
+Table: This is the table caption.
 ~~~
 
 Or for a code block:
@@ -162,14 +173,6 @@ And for a quote:
 
      > Ability is nothing without opportunity.
      Quote: https://example.com -- Napoleon Bonaparte
-
-Where the quote will be attributed to Napoleon Bonaparte, pointing to the URL.
-The string ` -- ` is important here, as it separates to two parts.
-
-~~~
-> Ability is nothing without opportunity.
-Quote: -- Napoleon Bonaparte
-~~~
 
 ## Comments
 
@@ -214,6 +217,9 @@ will have to be indented with five spaces, like this:
     > A code block:
     >
     >     func main() {}
+
+If attribution for a block quote is needed you can add a caption. Just add the string `Quote:` below
+the block quote:
 
 ### Captions
 
@@ -381,6 +387,8 @@ Will cause `test.go` to be included with each line being prefixed with `S: `.
 
 ## Figures and Subfigures
 
+> TODO
+
 Any paragraph prefix with `F>` will wrap all images and
 code in a single figure.
 
@@ -391,6 +399,8 @@ Mmark provides syntax elements for creating ordered and unordered lists as well 
 lists.
 
 ### Ordered and Unordered lists
+
+> TODO, need updating
 
 Both ordered and unordered lists follow the same rules.
 
@@ -495,6 +505,8 @@ single term can be done as such:
     :     Another Markdown-superset converter
 
 ## Tables
+
+> TODO, needs updating
 
 Sometimes one wants to include simple tabular data in a Mmark document for which using a
 full-blown HTML table is just too much. Mmark supports this with a simple syntax for ASCII
@@ -651,6 +663,8 @@ math. No attempt is made to parse what is between the `$$`.
 
 ## HTML/XML Blocks
 
+> TODO, needs updating
+
 An HTML block is potentially started if a line is encountered that begins with a non-span-level HTML
 tag or a general XML tag (opening or closing) which may be indented up to three spaces.
 
@@ -743,7 +757,7 @@ Once a citation has been defined (i.e. the reference anchor is known to Mmark) y
 `@RFC2535` as a shortcut for the citation.
 
 If you have (other) references that are not automatically added, you can include the raw XML in the
-document (before the `{backmatter}`). Also see [](#xml-references).
+document (before the `{backmatter}`). Also see [XML references](#xml-references).
 
 ## Short References
 
@@ -789,7 +803,7 @@ This is the easiest one to create: Just surround a web address or an email addre
 brackets and the address will be turned into a proper link. The address will be used as link target
 and as link text. For example:
 
-    Information can be found on the <http://example.com> homepage.
+    Information can be found on the <https://example.com> homepage.
     You can also mail me: <mailto:me@example.com>
 
 It is not possible to specify a different link text using automatic links, use the other link types
@@ -797,7 +811,6 @@ for this.
 
 Mmark takes this one step further a link ala `https://example.com` will be detected as well even
 without any angle brackets.
-
 
 ### Inline Links
 
@@ -850,9 +863,6 @@ definition looks like this:
 
     [linkid]: http://www.example.com/ "Optional Title"
 
-> Link definitions are, despite being described here, non-content block-level elements.
-{: .information}
-
 The link definition has the following structure:
 
 * The link identifier in square brackets, optionally indented up to three spaces,
@@ -861,10 +871,6 @@ The link definition has the following structure:
   the link URL and a right angle bracket,
 * then optionally the title in single or double quotes, separated from the link URL by one or more
   spaces or on the next line by itself indented any number of spaces/tabs.
-
-> The original Markdown syntax also allowed the title to be specified in parenthesis. This is not
-> allowed for consistency with the inline title.
-{: .markdown-difference}
 
 If you have some text that looks like a link definition but should really be a link and some text,
 you can escape the colon after the link identifier:
@@ -876,6 +882,8 @@ you can escape the colon after the link identifier:
     [Room 100]: link_to_room_100.html
 
 ### Images
+
+> TODO, need updating
 
 Images can be specified via a syntax that is similar to the one used by links. The difference is
 that you have to use an exclamation mark before the first square bracket and that the link text of a
@@ -948,6 +956,8 @@ from the output.
 
 ## Footnotes
 
+> TODO: need updating. Text still from kramdown
+
 Footnotes in kramdown are similar to reference style links and link definitions. You need to place
 the footnote marker in the correct position in the text and the actual footnote content can be
 defined anywhere in the document.
@@ -973,9 +983,6 @@ A footnote definition is used to define the content of a footnote and has the fo
 * and optionally more text on the following lines which have to follow the syntax for [standard code
   blocks](#standard-code-blocks) (the leading four spaces/one tab are naturally stripped from the
   text)
-
-> Footnote definitions are, despite being described here, non-content block-level elements.
-{: .information}
 
 The whole footnote content is treated like block-level text and can therefore contain any valid
 block-level element (also, any block-level element can be the first element). If you want to have a
@@ -1015,6 +1022,8 @@ colon:
 
 ## Inline Attribute Lists
 
+> TODO, more.
+
 This block-level element is used to attach attributes to another block-level element. An IAL
 has to be put directly before a block-level element of which the attributes should be attached.
 The full syntax is: `{#id .class key="value"}`. Values may be omitted `{.class}` is valid
@@ -1043,4 +1052,3 @@ Here are some examples for IALs:
 
 *  Citations must be included in the text before the `{backmatter}` starts. Otherwise they are not available in the appendix.
 *  Inline Attribute Lists must be given *before* the block element.
-*  Multiple terms and definitions are not supported in definition lists.
