@@ -24,7 +24,7 @@ From there we zoom in on the smaller parts that make up a document.
 ## Title Block
 
 A title block contain a document's meta data; title, authors, date and other elements. The elements
-that can be specified are copied from the [XML2RFC v2
+that can be specified are copied from the [xml2rfc v2
 standard](https://tools.ietf.org/html/rfc7749). More on these below. The complete title block is
 specified in [TOML](https://github.com/toml-lang/toml).
 
@@ -32,24 +32,26 @@ The title block itself is entirely prefixed with `%` at the beginning of the lin
 `%` at the start and end of the block. A minimal title block would look like this:
 
 ~~~
-% Title = "My Awesome Title"
+% title = "My Awesome Title"
 ~~~~
 
 Or
 
 ~~~
 %%%
-Title = "My Awesome Title"
+title = "My Awesome Title"
 %%%
 ~~~~
 
 Indentation does not matter, so this is also legal:
 ~~~
 %%%
-    Title = "My Awesome Title"
+    title = "My Awesome Title"
 %%%
 ~~~
 Doing so make the title block look good in Github (which does not know how to render such a block).
+
+*Not* having a title block makes the XML not valid xml2rfc XML, the XML itself is syntactically valid.
 
 ### Elements of the Title Block
 
@@ -163,6 +165,11 @@ And for a quote:
 
 Where the quote will be attributed to Napoleon Bonaparte, pointing to the URL.
 The string ` -- ` is important here, as it separates to two parts.
+
+~~~
+> Ability is nothing without opportunity.
+Quote: -- Napoleon Bonaparte
+~~~
 
 ## Comments
 
@@ -464,7 +471,7 @@ Outputs:
 
 ### Definition Lists
 
-Definition lists allow you to assign one definition to one term. Multiple definitions are supported.
+Definition lists allow you to assign one definition to one or more terms.
 
 A definition list is started when a normal paragraph is followed by a line with a definition marker
 (a colon which may be optionally indented up to three spaces), then at least one space. The
@@ -625,7 +632,7 @@ editor. However, the table syntax is flexible and the above table could also be 
 
 ## Horizontal Rules
 
-Not supported by Mmark as of yet.
+Supported in the HTML5 output.
 
 ## Math Blocks
 
