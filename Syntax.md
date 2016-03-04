@@ -471,7 +471,7 @@ Outputs:
 
 ### Definition Lists
 
-Definition lists allow you to assign one definition to one or more terms.
+Definition lists allow you to assign one or more definitions to one term.
 
 A definition list is started when a normal paragraph is followed by a line with a definition marker
 (a colon which may be optionally indented up to three spaces), then at least one space. The
@@ -483,7 +483,16 @@ following is a simple definition list:
     Black Friday
     :     Another Markdown-superset converter
 
-The definition for a term is made up of text and/or block-level elements.
+The definition for a term is made up of text and/or block-level elements. Multiple definitions for
+single term can be done as such:
+
+    Mmark
+    : A Markdown-superset converter
+
+    : A project on Github
+
+    Black Friday
+    :     Another Markdown-superset converter
 
 ## Tables
 
