@@ -23,7 +23,9 @@ markdown].
 [CommonMark]: http://commonmark.org/
 [Scholarly markdown]: http://scholarlymarkdown.com/Scholarly-Markdown-Guide.html
 
-This document is loosely based on the excellent syntax document from kramdown.
+This document is loosely based on the excellent syntax document from
+[kramdown](http://kramdown.gettalong.org/syntax.html) and
+[pandoc](http://pandoc.org/README.html).
 
 In this document we start at the highest level, i.e. the title block and coarse document structure.
 From there we zoom in on the smaller parts that make up a document.
@@ -405,24 +407,32 @@ lists.
 Both ordered and unordered lists follow the same rules.
 
 A list is started with a list marker (in case of unordered lists one of `+`, `-` or `*` -- you can
-mix them -- and in case of ordered lists a number followed by a period) followed by one tab or at
-least one space, optionally followed by an [IAL](#inline-attribute-lists) that should be applied to
-the list item and then the first part of the content of the list item. The leading tabs or spaces
-are stripped away from this first line of content to allow for a nice alignment with the following
-content of a list item (see below). All following list items with the same marker type (unordered or
-ordered) are put into the same list. The numbers used for ordered lists are irrelevant, an ordered
-list always starts at 1.
+mix them -- and in case of ordered lists a number followed by a period) followed by one space.
+
+The leading tabs or spaces are stripped away from this first line of content to allow for a nice
+alignment with the following content of a list item (see below).
+
+The numbers used for ordered lists are *relevant*, Mmark will pay attention to the starting
+number in an ordered list.
 
 The following gives you an unordered list and an ordered list:
 
     * kram
     + down
     - now
+    <!-- break -->
+    3. kram
+    4. down
+    5. now
 
-    1. kram
-    2. down
-    3. now
+That comment is needed as of yet, but this will change in the near future.
 
+The are several ways to start an ordered lists. You can use numbers, roman numbers, letters and
+uppercase letters. When using roman numbers and letter you must use two spaces after the dot or the
+brace (the underscore signals a space here):
+
+    a)__
+    A)__
 
 Since the content of a list item can contain block-level elements, you can do the following:
 
@@ -663,56 +673,28 @@ math. No attempt is made to parse what is between the `$$`.
 
 ## HTML/XML Blocks
 
-> TODO, needs updating
-
 An HTML block is potentially started if a line is encountered that begins with a non-span-level HTML
 tag or a general XML tag (opening or closing) which may be indented up to three spaces.
 
-The following HTML tags count as span-level HTML tags and *won't* start an HTML block if found at
-the beginning of an HTML block line:
+The following HTML tags count as block-level HTML tags:
 
-    a abbr acronym b big bdo br button cite code del dfn em i img input
-    ins kbd label option q rb rbc rp rt rtc ruby samp select small span
-    strong sub sup textarea tt var
+    blockquote del div dl fieldset form h1 h2 h3 h4 h5 h6 iframe ins math noscript ol pre p script
+    style table ul article aside canvas figcaption figure footer header hgroup output progress
+    section video
 
-Further parsing of a found start tag depends on the tag and in which of three possible ways its
-content is parsed:
+Mmark will mostly leave the contents inside the tags alone, except:
 
-* Parse as raw HTML block: If the HTML/XML tag content should be handled as raw HTML, then only
-  HTML/XML tags are parsed from this point onwards and text is handled as raw, unparsed text until
-  the matching end tag is found or until the end of the document. Each found tag will be parsed as
-  raw HTML again. However, if a tag has a `markdown` attribute, this attribute controls parsing of
-  this one tag (see below).
-
-  Note that the parser basically supports only correct XHTML! However, there are some exceptions.
-  For example, attributes without values (i.e. boolean attributes) are also supported and elements
-  without content like `<hr />` can be written as `<hr>`. If an invalid closing tag is found, it is
-  ignored.
-
-* Parse as block-level elements: If the HTML/XML tag content should be parsed as text containing
-  block-level elements, the remaining text on the line will be parsed by the block-level parser as
-  if it appears on a separate line (**Caution**: This also means that if the line consists of the
-  start tag, text and the end tag, the end tag will not be found!). All following lines are parsed
-  as block-level elements until an HTML block line with the matching end tag is found or until the
-  end of the document.
-
-* Parse as span-level elements: If the HTML/XML tag content should be parsed as text containing span
-  level elements, then all text until the *next* matching end tag or until the end of the document
-  will be the content of the tag and will later be parsed by the span-level parser. This also means
-  that if the matching end tag is inside what appears to be a code span, it is still used!
-
-If there is text after an end tag, it will be parsed as if it appears on a separate line except when
-inside a raw HTML block.
-
-Also, if an invalid closing tag is found, it is ignored.
-
-Note that all HTML tag and attribute names are converted to lowercase!
+* When it detects an HTML comment (not really a block level element), see [Comments](#comments).
+* A `<hr>` tag is seen.
+* A CDATA block.
+* Or an [XML reference](#xml-references).
 
 ### XML References
 
 Any XML reference fragment included *before* the back matter, can be used as a citation reference.
-The syntax of the XML is defined in [RFC 7749](https://tools.ietf.org/html/rfc7749#section-2.30).
-The `anchor` defined can be used in the citation, in the example below that would be `[@pandoc]`.
+The syntax of the XML reference element is defined in [RFC
+7749](https://tools.ietf.org/html/rfc7749#section-2.30). The `anchor` defined can be used in the
+citation, in the example below that would be `[@pandoc]`.
 
 ~~~
 <reference anchor='pandoc' target='http://johnmacfarlane.net/pandoc/'>
@@ -725,11 +707,14 @@ The `anchor` defined can be used in the citation, in the example below that woul
                 <uri>http://johnmacfarlane.net/</uri>
             </address>
         </author>
-        <date year='2006' />
+        <date year='2006'/>
     </front>
 </reference>
 ~~~
 
+Note that for citing I-Ds and RFCs you *don't* need to include any XML, as Mmark will pull these
+automatically from their online location: or technically more correct: the xml2rfc post processor
+will do this.
 
 ## Indices
 
@@ -956,57 +941,26 @@ from the output.
 
 ## Footnotes
 
-> TODO: need updating. Text still from kramdown
-
-Footnotes in kramdown are similar to reference style links and link definitions. You need to place
+Footnotes in Mmark are similar to reference style links and link definitions. You need to place
 the footnote marker in the correct position in the text and the actual footnote content can be
 defined anywhere in the document.
 
-More exactly, a footnote marker can be created by placing the footnote name in square brackets.
-The footnote name has to start with a caret (`^`), followed by a word character or a digit and then
-optionally followed by other word characters, digits or dashes. For example:
+A marker in the text that will become a superscript number; a footnote definition that
+A footnote looks like this:
 
-    This is some text.[^1]. Other text.[^footnote].
+    This is a footnote.[^1]
 
-Footnote markers with the same name will link to the same footnote definition. The actual naming of
-a footnote does not matter since the numbering of footnotes is controlled via the position of the
-footnote markers in the document (the first found footnote marker will get the number 1, the second
-new footnote marker the number 2 and so on). If there is a footnote definition found for the
-identifier, a footnote will be created. Otherwise the footnote marker is not converted to a footnote
-link. Also note that all attributes set via a span IAL are ignored for a footnote marker!
+    [^1]: the footnote text.
 
-A footnote definition is used to define the content of a footnote and has the following structure:
+Inline footnotes are also allowed (though, unlike regular notes, they cannot contain multiple
+paragraphs). The syntax is as follows:
 
-* The footnote name in square brackets, optionally indented up to three spaces,
-* then a colon and one or more optional spaces,
-* then the text of the footnote
-* and optionally more text on the following lines which have to follow the syntax for [standard code
-  blocks](#standard-code-blocks) (the leading four spaces/one tab are naturally stripped from the
-  text)
+    Here is an inline note.^[Inlines notes are easier to write, since
+    you don't have to pick an identifier and move down to type the
+    note.]
 
-The whole footnote content is treated like block-level text and can therefore contain any valid
-block-level element (also, any block-level element can be the first element). If you want to have a
-code block as first element, note that all leading spaces/tabs on the first line are stripped away.
-Here are some example footnote definitions:
-
-    [^1]: Some *crazy* footnote definition.
-
-    [^footnote]:
-        > Blockquotes can be in a footnote.
-
-            as well as code blocks
-
-        or, naturally, simple paragraphs.
-
-    [^other-note]:       no code block here (spaces are stripped away)
-
-    [^codeblock-note]:
-            this is now a code block (8 spaces indentation)
-
-It does not matter where you put a footnote definition in a kramdown document; the content of all
-referenced footnote definitions will be placed at the end of the kramdown document. Not referenced
-footnote definitions are ignored. If more than one footnote definitions have the same footnote name,
-all footnote definitions but the last are ignored.
+Inline and regular footnotes may be mixed freely. Also note that the xml2rfc standard does not
+support footnotes.
 
 ## Abbreviations
 
@@ -1022,8 +976,6 @@ colon:
 
 ## Inline Attribute Lists
 
-> TODO, more.
-
 This block-level element is used to attach attributes to another block-level element. An IAL
 has to be put directly before a block-level element of which the attributes should be attached.
 The full syntax is: `{#id .class key="value"}`. Values may be omitted `{.class}` is valid
@@ -1037,7 +989,7 @@ as well. IAL are processed for the following elements:
 * Quotes
 
 For all other elements they are ignored, but not discarded. This means they will be applied to the
-next element that *does* use the IALs!
+next element that *does* use the IAL!
 
 Here are some examples for IALs:
 
@@ -1050,5 +1002,6 @@ Here are some examples for IALs:
 
 # Bugs
 
-*  Citations must be included in the text before the `{backmatter}` starts. Otherwise they are not available in the appendix.
-*  Inline Attribute Lists must be given *before* the block element.
+* Citations must be included in the text before the `{backmatter}` starts. Otherwise they are not available in the appendix.
+* Inline Attribute Lists must be given *before* the block element.
+* HTML spans are not outputted in the XML renderers.
