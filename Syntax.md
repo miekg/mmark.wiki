@@ -37,7 +37,7 @@ The title block itself is entirely prefixed with `%` at the beginning of the lin
 
 ~~~
 % title = "My Awesome Title"
-~~~~
+~~~
 
 Or
 
@@ -45,14 +45,16 @@ Or
 %%%
 title = "My Awesome Title"
 %%%
-~~~~
+~~~
 
 Indentation does not matter, so this is also legal:
+
 ~~~
 %%%
     title = "My Awesome Title"
 %%%
 ~~~
+
 Doing so make the title block look good in Github (which does not know how to render such a block).
 
 *Not* having a title block makes the XML not valid xml2rfc XML, the XML itself is syntactically valid.
@@ -60,6 +62,7 @@ Doing so make the title block look good in Github (which does not know how to re
 ### Elements of the Title Block
 
 An I-D needs to have a title block with the following items filled out:
+
 * title
 * abbrev
 * category
@@ -95,7 +98,7 @@ An example would be:
 %   email = "miek@miek.nl"
 ~~~
 
-An `#` acts as a comment in this block. TOML it self is specified
+An `#` acts as a comment in this block. TOML itself is specified
 [here](https://github.com/toml-lang/toml).
 
 #### PIs
@@ -142,7 +145,9 @@ Specifying a part ID can be done with `-# PartName {#part1}` as is normal for he
 
 In some output formats (notably the IETF ones), the abstract is important and typeset differently.
 In Mmark you signify it by using the special header syntax: `.# Abtract`. Note that the header name
-must be (when lowercased) "abstract". `.# Preface` is another special header that is supported.
+must be (when lowercased) "abstract".
+
+`.# Preface` is another special header that is supported.
 
 If you use a special header and the name is not "Abstract" or "Preface" it is considered a
 [note](https://tools.ietf.org/html/rfc7749#section-2.24): a numberless section.
