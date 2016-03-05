@@ -434,6 +434,132 @@ Will cause `test.go` to be included with each line being prefixed with `S: `.
 
 ## Figures and Subfigures
 
+*   **Subfigure**. Fenced code blocks and indented code block can be
+    grouped into a single figure containing both (or more) elements.
+    Use the special quote prefix `F>` for this.
+*   **Subfigures**, any paragraph prefix with `F>` will wrap all images and
+    code in a single figure.
+
+*   To group artworks and code blocks into figures, we need an extra syntax element.
+    [Scholarly markdown] has a neat syntax
+    for this. It uses a special section syntax and all images in that section become
+    subfigures of a larger figure. Disadvantage of this syntax is that it can not be
+    used in lists. Hence we use a quote like solution, just like asides and notes,
+    but for figures: we prefix the entire paragraph with `F>` .
+
+    Basic usage:
+
+        F>  {type="ascii-art"}
+        F>      +-----+
+        F>      | ART |
+        F>      +-----+
+        F>  Figure: This caption is ignored in v3, but used in v2.
+        F>
+        F>  ``` c
+        F>  printf("%s\n", "hello");
+        F>  ```
+        F>
+        Figure: Caption for both figures in v3 (in v2 this is ignored).
+
+    In v2 this is not supported so the above will result in one figure. Yes one, because
+    the fenced code block does not have a caption, so it will not be wrapped in a figure.
+
+    To summerize in v2 the inner captions *are* used and the outer one is discarded, for v3 it
+    is the other way around.
+
+    The figure from above will be rendered as:
+
+    F> {type="ascii-art"}
+    F>      +-----+
+    F>      | ART |
+    F>      +-----+
+    F>  Figure: This caption is ignored in v3, but used in v2.
+    F>
+    F>  ``` c
+    F>  printf("%s\n", "hello");
+    F>  ```
+    F>
+    Figure: Caption for both figures in v3 (in v2 it's ignored).
+
+
+When an figure (a code block in Markdown terms) has a caption it will be wrapped in `<figure`> tags.
+A figure can wrap source code (v3) or artwork (v2/v3).
+
+An image is wrapped in a figure when the optional (TODO: ref) title syntax is used. But images
+are only useful when outputting v3. For v2 the actual image can not be shown, see
+(#images-in-v2) for this.
+
+Multiple artworks/sources can be put in one figure. This done by prefixing the
+section containing the figures with a figure quote: `F> `.
+
+## Details
+
+*   A Fenced Code Block will becomes a source code in v3 and artwork in v2.
+    We can use the language to signal the type.
+
+        ``` c
+        printf("%s\n", "hello");
+        ```
+
+*   An Indented Code Block becomes artwork in v3 and artwork in v2. The only way
+    to indicate the type is by using an IAL. So one has to use:
+
+        {type="ascii-art"}
+            +-----+
+            | ART |
+            +-----+
+
+    v3 allows the usage of a `src` attribute to link to external files with images.
+    We use the image syntax for that.
+
+*   An image `![Alt text](/path/to/img.jpg "Optional title")`, will be converted
+    to an artwork with a `src` attribute in v3. Again the type needs to be specified
+    as an IAL.
+
+    If the "Optional title" is specified the generated artwork will be wrapped in a
+    figure with name set to "Optional title"
+
+    Creating an artwork with an anchor and type will become:
+
+        {#fig-id type="ascii-art"}
+        ![](/path/to/art.txt "Optional title")
+
+    For v2 this presents difficulties as there is no way to display any of this, see
+    (#images-in-v2) for a treatment on how to deal with that.
+
+
+> TODO(miek): remove this.
+
+## Images in v2
+
+Images (real images, not ascii-art) are non-existent in v2, but are allowed in v3. To allow
+writers to use images *and* output v2 and v3 formats, the following hack is used in v2 output.
+Any image will be converted to a figure with an title attribute set to the "Optional title".
+And the url in the image will be type set as a link in the postamble.
+So `![](misc/image.xml "Optional title")` will be converted to:
+
+    <figure title="Optional title">
+     <artwork>
+     </artwork>
+      <postamble>
+       <eref target="misc/image.xml"/>
+      </postamble>
+    </figure>
+
+If a image does not have a title, the `figure` is dropped and only the link remains. The default
+is to center the entire element. Note that is you don't give the image an anchor, `xml2rfc` won't
+typeset it with a `Figure X`, so for an optional "image" rendering, you should use the folowing:
+
+    {#fig-id}
+    ![](misc/image.xml "Optional title")
+
+Which when rendered becomes:
+
+{#fig-id}
+![](misc/image.xml "Optional title")
+
+Note that ideas to improve/change on this are welcome.
+
 > TODO
 
 Any paragraph prefix with `F>` will wrap all images and
@@ -596,34 +722,50 @@ can never contain block level elements.
 
 ### Block Tables
 
-    |-----------------+------------+-----------------+----------------|
-    | Default aligned |Left aligned| Center aligned  | Right aligned  |
-    |-----------------|:-----------|:---------------:|---------------:|
-    | First body part |Second cell | Third cell      | fourth cell    |
-    | Second line     |foo         | **strong**      | baz            |
-    | Third line      |quux        | baz             | bar            |
-    |-----------------+------------+-----------------+----------------|
-    | Second body     |            |                 |                |
-    | 2 line          |            |                 |                |
-    |=================+============+=================+================|
-    | Footer row      |            |                 |                |
-    |-----------------+------------+-----------------+----------------|
+If a table is started with a *block table header*: starts with a pipe or plus sign and a minimum of
+three dashes, it is a **Block Table**. A block table may include block level elements in each (body)
+cell. If we want to start a new cell use the block table header syntax. In the example below we
+include a list in one of the cells.
+
+
+~~~
+|-----------------+------------+-----------------+----------------|
+| Default aligned |Left aligned| Center aligned  | Right aligned  |
+|-----------------|:-----------|:---------------:|---------------:|
+| First body part |Second cell | Third cell      | fourth cell    |
+| Second line     |foo         | **strong**      | baz            |
+| Third line      |quux        | baz             | bar            |
+|-----------------+------------+-----------------+----------------|
+| Second body     |            |                 |                |
+| 2 line          |            |                 |                |
+|=================+============+=================+================|
+| Footer row      |            |                 |                |
+|-----------------+------------+-----------------+----------------|
+~~~
 
 The above example table is rather time-consuming to create without the help of an ASCII table
 editor. However, the table syntax is flexible and the above table could also be written like this:
 
-    |---
-    | Default aligned | Left aligned | Center aligned | Right aligned
-    |-|:-|:-:|-:
-    | First body part | Second cell | Third cell | fourth cell
-    | Second line |foo | **strong** | baz
-    | Third line |quux | baz | bar
-    |---
-    | Second body
-    | 2 line
-    |===
-    | Footer row
+~~~
+|---
+| Default aligned | Left aligned | Center aligned | Right aligned
+|-|:-|:-:|-:
+| First body part | Second cell | Third cell | fourth cell
+| Second line |foo | **strong** | baz
+| Third line |quux | baz | bar
+|---
+| Second body
+| 2 line
+|===
+| Footer row
+~~~
 
+Header-less tables? TODO(miek)
+
+Row spanning is supported as well, by using the
+[multiple pipe syntax](http://bywordapp.com/markdown/guide.html#section-mmd-tables-colspanning).
+
+TODO(miek): example.
 
 ## Horizontal Rules
 
