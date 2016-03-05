@@ -1,5 +1,8 @@
 # Mmark Syntax
 
+> All syntax elements should be described. Please open an issue or PR if there is something
+> you want to improve here.
+
 This document describe all the syntax elements that can be used in Mmark. Mmark's syntax
 is based on the ["standard" Markdown syntax](https://daringfireball.net/projects/markdown/syntax).
 It adds numerous enhancements to make it suitable
@@ -70,25 +73,27 @@ An I-D needs to have a title block with the following items filled out:
 
 An example would be:
 
-    % title = "Using mmark to create I-Ds and RFCs"
-    % abbrev = "mmark2rfc"
-    % category = "info"
-    % docName = "draft-gieben-mmark2rfc-00"
-    % ipr= "trust200902"
-    % area = "Internet"
-    % workgroup = ""
-    % keyword = ["markdown", "xml", "mmark"]
-    %
-    % date = 2014-12-10T00:00:00Z
-    %
-    % [[author]]
-    % initials="R."
-    % surname="Gieben"
-    % fullname="R. (Miek) Gieben"
-    % #role="editor"
-    % organization = "Atoom"
-    %   [author.address]
-    %   email = "miek@miek.nl"
+~~~
+% title = "Using mmark to create I-Ds and RFCs"
+% abbrev = "mmark2rfc"
+% category = "info"
+% docName = "draft-gieben-mmark2rfc-00"
+% ipr= "trust200902"
+% area = "Internet"
+% workgroup = ""
+% keyword = ["markdown", "xml", "mmark"]
+%
+% date = 2014-12-10T00:00:00Z
+%
+% [[author]]
+% initials="R."
+% surname="Gieben"
+% fullname="R. (Miek) Gieben"
+% #role="editor"
+% organization = "Atoom"
+%   [author.address]
+%   email = "miek@miek.nl"
+~~~
 
 An `#` acts as a comment in this block. TOML it self is specified
 [here](https://github.com/toml-lang/toml).
@@ -333,7 +338,7 @@ Figure:
 
 ### Callouts
 
-In codeblocks you can use the syntax angle bracket - number - angle bracket: `<number>` to create
+In code blocks you can use the syntax angle bracket - number - angle bracket: `<number>` to create
 a callout. Such callouts can be referenced in the text after the code block. An example, where
 we first create a code block with 2 callouts and then reference the callouts in the text:
 
@@ -675,7 +680,7 @@ Supported in the HTML5 output.
 
 ## Math Blocks
 
-use `$$` as the delimiter. If the math is part of a paragraph it will
+Use `$$` as the delimiter. If the math is part of a paragraph it will
 be displayed in line, if the entire paragraph consists out of math it considered display
 math. No attempt is made to parse what is between the `$$`.
 
@@ -759,11 +764,12 @@ not needed, so Mmark has the shorter syntax `(#id)` to cross reference in the do
 
 Example:
 
-    My header {#header}
+~~~
+My header {#header}
 
-    Lorem ipsum dolor sit amet, at ultricies ...
-    See Section (#header).
-
+Lorem ipsum dolor sit amet, at ultricies ...
+See Section (#header).
+~~~
 
 # Text Markup
 
@@ -781,7 +787,9 @@ Use two tildes to make mark text that should be crossed out: `~~crossed out text
 
 For superscript use `^` and for subscripts use `~`. For example:
 
-         H~2~O is a liquid. 2^10^ is 1024.
+~~~
+H~2~O is a liquid. 2^10^ is 1024.
+~~~
 
 Inside a super- or subscript you must escape spaces. Thus, if you want the letter P with 'a cat' in
 subscripts, use `P~a\ cat~`, not `P~a cat~`.
@@ -796,8 +804,10 @@ This is the easiest one to create: Just surround a web address or an email addre
 brackets and the address will be turned into a proper link. The address will be used as link target
 and as link text. For example:
 
-    Information can be found on the <https://example.com> homepage.
-    You can also mail me: <mailto:me@example.com>
+~~~
+Information can be found on the <https://example.com> homepage.
+You can also mail me: <mailto:me@example.com>
+~~~
 
 It is not possible to specify a different link text using automatic links, use the other link types
 for this.
@@ -815,9 +825,11 @@ An inline style link can be created by surrounding the link text with square bra
 immediately by the link URL (and an optional title in single or double quotes preceded by at least
 one space) in normal parentheses. For example:
 
-    This is [a link](http://rubyforge.org) to a page.
-    A [link](../test "local URI") can also have a title.
-    And [spaces](link with spaces.html)!
+~~~
+This is [a link](http://golang.org) to a page.
+A [link](../test "local URI") can also have a title.
+And [spaces](link with spaces.html)!
+~~~
 
 Notes:
 
@@ -876,8 +888,6 @@ you can escape the colon after the link identifier:
 
 ### Images
 
-> TODO, need updating
-
 Images can be specified via a syntax that is similar to the one used by links. The difference is
 that you have to use an exclamation mark before the first square bracket and that the link text of a
 normal link becomes the alternative text of the image link. As with normal links, image links can be
@@ -888,15 +898,11 @@ written inline or reference style. For example:
     With empty alt text ![](see.jpg)
 
 The link definition for images is exactly the same as the link definition for normal links. Since
-additional attributes can be added via span and block IALs, it is possible, for example, to specify
+additional attributes can be added via IALs, it is possible, for example, to specify
 image width and height:
 
-    Here is an inline ![smiley](smiley.png){:height="36px" width="36px"}.
-
-    And here is a referenced ![smile]
-
-    [smile]: smile.png
-    {: height="36px" width="36px"}
+    {height="36px" width="36px"}
+    Here is an inline ![smiley](smiley.png).
 
 ## Emphasis
 
@@ -1001,12 +1007,14 @@ next element that *does* use the IAL!
 
 Here are some examples for IALs:
 
-    {title="The blockquote title"}
-    {#myid}
-    > A blockquote with a title
+~~~
+{title="The blockquote title"}
+{#myid}
+> A blockquote with a title
 
-    {.go}
-        Some code here
+{.go}
+    Some code here
+~~~
 
 # Bugs
 
