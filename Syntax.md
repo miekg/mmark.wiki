@@ -475,8 +475,10 @@ The are several ways to start an ordered lists. You can use numbers, roman numbe
 uppercase letters. When using roman numbers and letter you must use two spaces after the dot or the
 brace (the underscore signals a space here):
 
-    a)__
-    A)__
+~~~
+a)__
+A)__
+~~~
 
 Since the content of a list item can contain block-level elements, you can do the following:
 
@@ -559,122 +561,40 @@ single term can be done as such:
     :     Another Markdown-superset converter
 
 ## Tables
-
-> TODO, needs updating
-
 Sometimes one wants to include simple tabular data in a Mmark document for which using a
 full-blown HTML table is just too much. Mmark supports this with a simple syntax for ASCII
 tables.
 
-Tables can be created with or without a leading pipe character: If the first line of a table
-contains a pipe character at the start of the line (optionally indented up to three spaces), then
-all leading pipe characters (i.e. pipe characters that are only preceded by whitespace) are ignored
-on all table lines. Otherwise they are not ignored and count when dividing a table line into table
-cells.
+Tables can be created by drawing them in the input using a simple syntax:
 
-There are four different line types that can be used in a table:
+```
+Name    | Age
+--------|-----:
+Bob     | 27
+Alice   | 23
+```
 
-* *Table rows* define the content of a table.
+The optional colon in the table header specifies the alignment of the column. Note that
+these tables always need to have a header.
 
-  A table row is any line that contains at least one pipe character and is not identified as any
-  other type of table line! The table row is divided into individual table cells by pipe characters.
-  An optional trailing pipe character is ignored. Note that literal pipe characters need to be
-  escaped *except* if they occur in code spans or HTML `<code>` elements!
+Tables can also have a footer: use equal signs instead of dashes for the separator,
+to start a table footer. If there are multiple footer lines, the first one is used as a
+starting point for the table footer.
 
-  Header rows, footer rows and normal rows are all done using these table rows. Table cells can only
-  contain a single line of text, no multi-line text is supported. The text of a table cell is parsed
-  as span-level elements.
+```
+Name    | Age
+--------|-----:
+Bob     | 27
+Alice   | 23
+======= | ====
+Charlie | 4
+```
 
-  Here are some example table rows:
+The simple tables can't contain block level elements, for this you'll
+need [block tables](#block-tables), although header and footer lines
+can never contain block level elements.
 
-      | First cell|Second cell|Third cell
-      | First | Second | Third |
-
-      First | Second | | Fourth |
-
-* *Separator lines* are used to split the table body into multiple body parts.
-
-  A separator line is any line that contains only pipes, dashes, pluses, colons and spaces and which
-  contains at least one dash and one pipe character. The pipe and plus characters can be used to
-  visually separate columns although this is not needed. Multiple separator lines after another are
-  treated as one separator line.
-
-  Here are some example separator lines:
-
-      |----+----|
-      +----|----+
-      |---------|
-      |-
-      | :-----: |
-      -|-
-
-* The first separator line after at least one table row is treated specially, namely as *header
-  separator line*. It is used to demarcate header rows from normal table rows and/or to set column
-  alignments. All table rows above the header separator line are considered to be header rows.
-
-  The header separator line can be specially formatted to contain column alignment definitions: An
-  alignment definition consists of an optional space followed by an optional colon, one or more
-  dashes, an optional colon and another optional space. The colons of an alignment definition are
-  used to set the alignment of a column: if there are no colons, the column uses the default
-  alignment, if there is a colon only before the dashes, the column is left aligned, if there are
-  colons before and after the dashes, the column is center aligned and if there is only a colon
-  after the dashes, the column is right aligned. Each alignment definition sets the alignment for
-  one column, the first alignment definition for the first column, the second alignment definition
-  for the second column and so on.
-
-  Here are some example header separator lines with alignment definitions:
-
-      |---+---+---|
-      + :-: |:------| ---:|
-      | :-: :- -: -
-      :-: | :-
-
-* A *footer separator line* is used to demarcate footer rows from normal table rows. All table rows
-  below the footer separator line are considered to be footer rows.
-
-  A footer separator line is like a normal separator line except that dashes are replaced by equal
-  signs. A footer separator line may only appear once in a table. If multiple footer separator lines
-  are used in one table, only the last is treated as footer separator line, all others are treated
-  as normal separator lines. Normal separator lines that are used after the footer separator line
-  are ignored.
-
-  Here are some example footer separator lines:
-
-      |====+====|
-      +====|====+
-      |=========|
-      |=
-
-Trailing spaces or tabs are ignored in all cases. To simplify table creation and maintenance,
-header, footer and normal separator lines need not specify the same number of columns as table rows;
-even `|-` and `|=` are a valid separators.
-
-Given the above components, a table is specified by
-
-* an optional separator line,
-* optionally followed by zero, one or more table rows followed by a header separator line,
-* one or more table rows, optionally interspersed with separator lines,
-* optionally followed by a footer separator line and zero, one or more table rows and
-* an optional trailing separator line.
-
-Also note
-
-* that the first line of a table must not have more than three spaces of indentation before the
-  first non-space character,
-* that each line of a table needs to have at least one not escaped pipe character so that kramdown
-  recognizes it as a line belonging to the table and
-* that tables have to start and end on [block boundaries](#block-boundaries)!
-
-> The table syntax differs from the one used in [PHP Markdown Extra] as follows:
->
-> * kramdown tables do not need to have a table header.
-> * kramdown tables can be structured using separator lines.
-> * kramdown tables can contain a table footer.
-> * kramdown tables need to be separated from other block-level elements.
-{: .markdown-difference}
-
-Here is an example for a kramdown table with a table header row, two table bodies and a table footer
-row:
+### Block Tables
 
     |-----------------+------------+-----------------+----------------|
     | Default aligned |Left aligned| Center aligned  | Right aligned  |
@@ -1049,3 +969,4 @@ Here are some examples for IALs:
 * Citations must be included in the text before the `{backmatter}` starts. Otherwise they are not available in the appendix.
 * Inline Attribute Lists must be given *before* the block element.
 * HTML spans are not outputted in the XML renderers.
+* Table header and footers can't contain block level elements.
