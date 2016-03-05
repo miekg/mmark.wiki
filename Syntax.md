@@ -64,10 +64,55 @@ Doing so make the title block look good in Github (which does not know how to re
 
 ### Elements of the Title Block
 
-PI:
-:   Process Instructions ...
+An I-D needs to have a title block with the following items filled out:
+* title
+* abbrev
+* category
+* docName
+* ipr
+* area
+* workgroup
+* keyword
+* date
+* author(s) section
 
-TODO
+An example would be:
+
+    % title = "Using mmark to create I-Ds and RFCs"
+    % abbrev = "mmark2rfc"
+    % category = "info"
+    % docName = "draft-gieben-mmark2rfc-00"
+    % ipr= "trust200902"
+    % area = "Internet"
+    % workgroup = ""
+    % keyword = ["markdown", "xml", "mmark"]
+    %
+    % date = 2014-12-10T00:00:00Z
+    %
+    % [[author]]
+    % initials="R."
+    % surname="Gieben"
+    % fullname="R. (Miek) Gieben"
+    % #role="editor"
+    % organization = "Atoom"
+    %   [author.address]
+    %   email = "miek@miek.nl"
+
+An `#` acts as a comment in this block. TOML it self is specified
+[here](https://github.com/toml-lang/toml).
+
+#### PIs
+
+PI, stands "Process Instruction" and are an XML hack to enable/disable some features. Mmark
+supports a subset of them:
+
+    toc, symrefs, sortrefs, compact, subcompact, private, topblock, header, footer, comments
+
+PIs can be enable in the title block, like so:
+
+    [pi]
+    toc = "no"
+    compact = "yes"
 
 ## Including Files
 
