@@ -1,13 +1,5 @@
 # Mmark Syntax
 
-> WORK IN PROGRESS
->
-> A lot of stuff is already here, but there still remains:
->
-> * tables
-> * subfigures
-> * images
-
 This document describe all the syntax elements that can be used in Mmark. Mmark's syntax
 is based on the ["standard" Markdown syntax](https://daringfireball.net/projects/markdown/syntax).
 It adds numerous enhancements to make it suitable
@@ -228,14 +220,14 @@ HTML comments are detected and copied to the final output form. There is one exc
 separated with ` -- `, this will be converted to a `cref` with the `source` attribute set to "Miek
 Gieben" and the comment text set to "really?".
 
-## Blockquotes
+## Block Quotes
 
-A blockquote is started using the `>` marker followed by an optional space and the content of the
-blockquote. The marker itself may be indented up to three spaces. All following lines, whether they
-are started with the blockquote marker or just contain text, belong to the blockquote.
+A block quote is started using the `>` marker followed by an optional space and the content of the
+block quote. The marker itself may be indented up to three spaces. All following lines, whether they
+are started with the block quote marker or just contain text, belong to the block quote.
 
-The contents of a blockquote are block-level elements. This means that if you are just using text as
-content that it will be wrapped in a paragraph. For example, the following gives you one blockquote
+The contents of a block quote are block-level elements. This means that if you are just using text as
+content that it will be wrapped in a paragraph. For example, the following gives you one block quote
 with two paragraphs in it:
 
     > This is a blockquote.
@@ -244,7 +236,7 @@ with two paragraphs in it:
     >
     > This is the second paragraph.
 
-Since the contents of a blockquote are block-level elements, you can nest blockquotes and use other
+Since the contents of a block quote are block-level elements, you can nest block quotes and use other
 block-level elements:
 
     > This is a paragraph.
@@ -258,7 +250,7 @@ block-level elements:
     > and all other block-level elements
 
 Note that the first space character after the `>` marker does *not* count when counting spaces for
-the indentation of the block-level elements inside the blockquote! So [code blocks](#code-blocks)
+the indentation of the block-level elements inside the block quote! So [code blocks](#code-blocks)
 will have to be indented with five spaces, like this:
 
     > A code block:
@@ -266,7 +258,7 @@ will have to be indented with five spaces, like this:
     >     func main() {}
 
 If attribution for a block quote is needed you can add a caption. Just add the string `Quote:` below
-the block quote:
+the block quote.
 
 ### Captions
 
@@ -353,6 +345,7 @@ we first create a code block with 2 callouts and then reference the callouts in 
 
 As you can see in <1> but not in \<1>. There is no <3>.
 ~~~
+
 This would be rendered:
 
 ~~~
@@ -365,6 +358,9 @@ As you can see in (1, 2) but not in <1>. There is no <3>.
 
 You can escape a callout with a backslash. The backslash will be removed in the output (both in
 source code and text). The callout identifiers will be *remembered* until the next code block.
+
+There is currently no way to propose alternative syntax for the callout reference other than
+`(number)`.
 
 Note that callouts are only detected with the [IAL](#inline-attribute-lists)
 `{callout="yes"}` or any other non-empty value is defined before the code block.
@@ -434,137 +430,40 @@ Will cause `test.go` to be included with each line being prefixed with `S: `.
 
 ## Figures and Subfigures
 
-*   **Subfigure**. Fenced code blocks and indented code block can be
-    grouped into a single figure containing both (or more) elements.
-    Use the special quote prefix `F>` for this.
-*   **Subfigures**, any paragraph prefix with `F>` will wrap all images and
-    code in a single figure.
+To group artworks and code blocks into figures, we need an extra syntax element.
+[Scholarly markdown] has a neat syntax
+for this. It uses a special section syntax and all images in that section become
+subfigures of a larger figure. Disadvantage of this syntax is that it can not be
+used in lists. Hence we use a quote like solution, just like asides,
+but for figures: we prefix the entire paragraph with `F>`. Each of the images and
+or code block included will be part of the same over arching figure.
 
-*   To group artworks and code blocks into figures, we need an extra syntax element.
-    [Scholarly markdown] has a neat syntax
-    for this. It uses a special section syntax and all images in that section become
-    subfigures of a larger figure. Disadvantage of this syntax is that it can not be
-    used in lists. Hence we use a quote like solution, just like asides and notes,
-    but for figures: we prefix the entire paragraph with `F>` .
+Basic usage:
 
-    Basic usage:
+~~~
+F> ~~~ ascii-art
+F> +-----+
+F> | ART |
+F> +-----+
+F> ~~~~
+F> Figure: This caption is ignored in v3, but used in v2.
+F>
+F> ~~~ c
+F> printf("%s\n", "hello");
+F> ~~~
+F>
+Figure: Caption for both figures in v3 (in v2 this is ignored).
+~~~
 
-        F>  {type="ascii-art"}
-        F>      +-----+
-        F>      | ART |
-        F>      +-----+
-        F>  Figure: This caption is ignored in v3, but used in v2.
-        F>
-        F>  ``` c
-        F>  printf("%s\n", "hello");
-        F>  ```
-        F>
-        Figure: Caption for both figures in v3 (in v2 this is ignored).
+To summarize in v2 the inner captions *are* used and the outer one is discarded, for v3 it
+is the other way around.
 
-    In v2 this is not supported so the above will result in one figure. Yes one, because
-    the fenced code block does not have a caption, so it will not be wrapped in a figure.
+TODO(miek): HTML5 output
 
-    To summerize in v2 the inner captions *are* used and the outer one is discarded, for v3 it
-    is the other way around.
+An image can be included in a subfigure:
+`![Alt text](/path/to/img.jpg "Optional title")`
 
-    The figure from above will be rendered as:
-
-    F> {type="ascii-art"}
-    F>      +-----+
-    F>      | ART |
-    F>      +-----+
-    F>  Figure: This caption is ignored in v3, but used in v2.
-    F>
-    F>  ``` c
-    F>  printf("%s\n", "hello");
-    F>  ```
-    F>
-    Figure: Caption for both figures in v3 (in v2 it's ignored).
-
-
-When an figure (a code block in Markdown terms) has a caption it will be wrapped in `<figure`> tags.
-A figure can wrap source code (v3) or artwork (v2/v3).
-
-An image is wrapped in a figure when the optional (TODO: ref) title syntax is used. But images
-are only useful when outputting v3. For v2 the actual image can not be shown, see
-(#images-in-v2) for this.
-
-Multiple artworks/sources can be put in one figure. This done by prefixing the
-section containing the figures with a figure quote: `F> `.
-
-## Details
-
-*   A Fenced Code Block will becomes a source code in v3 and artwork in v2.
-    We can use the language to signal the type.
-
-        ``` c
-        printf("%s\n", "hello");
-        ```
-
-*   An Indented Code Block becomes artwork in v3 and artwork in v2. The only way
-    to indicate the type is by using an IAL. So one has to use:
-
-        {type="ascii-art"}
-            +-----+
-            | ART |
-            +-----+
-
-    v3 allows the usage of a `src` attribute to link to external files with images.
-    We use the image syntax for that.
-
-*   An image `![Alt text](/path/to/img.jpg "Optional title")`, will be converted
-    to an artwork with a `src` attribute in v3. Again the type needs to be specified
-    as an IAL.
-
-    If the "Optional title" is specified the generated artwork will be wrapped in a
-    figure with name set to "Optional title"
-
-    Creating an artwork with an anchor and type will become:
-
-        {#fig-id type="ascii-art"}
-        ![](/path/to/art.txt "Optional title")
-
-    For v2 this presents difficulties as there is no way to display any of this, see
-    (#images-in-v2) for a treatment on how to deal with that.
-
-
-> TODO(miek): remove this.
-
-## Images in v2
-
-Images (real images, not ascii-art) are non-existent in v2, but are allowed in v3. To allow
-writers to use images *and* output v2 and v3 formats, the following hack is used in v2 output.
-Any image will be converted to a figure with an title attribute set to the "Optional title".
-And the url in the image will be type set as a link in the postamble.
-So `![](misc/image.xml "Optional title")` will be converted to:
-
-    <figure title="Optional title">
-     <artwork>
-     </artwork>
-      <postamble>
-       <eref target="misc/image.xml"/>
-      </postamble>
-    </figure>
-
-If a image does not have a title, the `figure` is dropped and only the link remains. The default
-is to center the entire element. Note that is you don't give the image an anchor, `xml2rfc` won't
-typeset it with a `Figure X`, so for an optional "image" rendering, you should use the folowing:
-
-    {#fig-id}
-    ![](misc/image.xml "Optional title")
-
-Which when rendered becomes:
-
-{#fig-id}
-![](misc/image.xml "Optional title")
-
-Note that ideas to improve/change on this are welcome.
-
-> TODO
-
-Any paragraph prefix with `F>` will wrap all images and
-code in a single figure.
-
+How the title exactly output is still a work in progress for all renderers.
 
 ## Lists
 
@@ -586,13 +485,13 @@ number in an ordered list.
 
 The following gives you an unordered list and an ordered list:
 
-    * kram
-    + down
-    - now
+    * mmark
+    + black
+    - friday
     <!-- break -->
-    3. kram
-    4. down
-    5. now
+    3. black
+    4. friday
+    5. mmark
 
 That comment is needed as of yet, but this will [be
 fixed](https://github.com/russross/blackfriday/pull/238) in the near future.
@@ -602,8 +501,8 @@ uppercase letters. When using roman numbers and letter you must use two spaces a
 brace (the underscore signals a space here):
 
 ~~~
-a)__
-A)__
+a)__Item1
+A)__Item2
 ~~~
 
 Since the content of a list item can contain block-level elements, you can do the following:
@@ -637,29 +536,32 @@ An example list is started when the identifier is the first word on a line:
     (@lista)  This is the start of an example list.
 
 Note there must be two spaces after the identifier and the text of the list item.
-You can then reference the list with `(@lista`).
-
-    (@lista)  This is another list item.
-
+You can then reference the list with `(@lista`) in running text.
 Every time you reference a list it will point to the last list item, for example:
 
-    (@good)  This is a good example.
+~~~
+(@good)  This is a good example.
 
-    As (@good) illustrates
+As (@good) illustrates
 
-    (@good)  Another example.
+(@good)  Another example.
 
-    As (@good) also illustrates
+As (@good) also illustrates
+~~~
 
 Outputs:
 
-    (1)  This is a good example.
+~~~
+(1)  This is a good example.
 
-    As (1) illustrates
+As (1) illustrates
 
-    (2)  Another example.
+(2)  Another example.
 
-    As (2) also illustrates
+As (2) also illustrates
+~~~
+
+There is currently no way to propose alternative syntax for the reference other than `(number)`.
 
 ### Definition Lists
 
@@ -1112,3 +1014,4 @@ Here are some examples for IALs:
 * Inline Attribute Lists must be given *before* the block element.
 * HTML spans are not outputted in the XML renderers.
 * Table header and footers can't contain block level elements.
+* Subfigure and images need to be further clarified.
