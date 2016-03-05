@@ -447,8 +447,6 @@ lists.
 
 ### Ordered and Unordered lists
 
-> TODO, need updating
-
 Both ordered and unordered lists follow the same rules.
 
 A list is started with a list marker (in case of unordered lists one of `+`, `-` or `*` -- you can
@@ -470,7 +468,8 @@ The following gives you an unordered list and an ordered list:
     4. down
     5. now
 
-That comment is needed as of yet, but this will change in the near future.
+That comment is needed as of yet, but this will [be
+fixed](https://github.com/russross/blackfriday/pull/238) in the near future.
 
 The are several ways to start an ordered lists. You can use numbers, roman numbers, letters and
 uppercase letters. When using roman numbers and letter you must use two spaces after the dot or the
