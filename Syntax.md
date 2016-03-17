@@ -312,9 +312,10 @@ If you want to have one code block directly after another one, just put a commen
 
 Mmark also supports an alternative syntax for code blocks which does not use indented blocks but
 delimiting lines. The starting line needs to begin with three or more tilde characters (`~`) and the
-closing line needs to have at least the number of tildes the starting line has. Everything between
-is taken literally as with the other syntax but there is no need for indenting the text. For
-example:
+closing line needs to have at least the number of tildes the starting line has.  Alternatively, code
+blocks may start with three or more backtick characters (`` ` ``) and end with at least as many
+backtick characters. Everything between is taken literally as with the other syntax but there is no
+need for indenting the text. For example:
 
     ~~~~~~~~
     Here comes some code.
