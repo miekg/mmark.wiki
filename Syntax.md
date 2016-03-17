@@ -1,7 +1,7 @@
 # Mmark Syntax
 
 > All syntax elements should be described. Please open an issue or PR if there is something
-> you want to improve here.
+> you want to improve here, *or* even better, edit the doc!
 
 This document describe all the syntax elements that can be used in Mmark. Mmark's syntax
 is based on the ["standard" Markdown syntax](https://daringfireball.net/projects/markdown/syntax).
