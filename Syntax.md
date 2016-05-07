@@ -606,6 +606,17 @@ single term can be done as such:
     Black Friday
     :     Another Markdown-superset converter
 
+### Task Lists
+
+TODO or task lists are supported as well:
+
+~~~
+- [ ] This is an incomplete task.
+- [x] This is done.
+~~~
+
+Will be rendered (in HTML5) with checkboxes. The xml2rfc output will be as-is.
+
 ## Tables
 Sometimes one wants to include simple tabular data in a Mmark document for which using a
 full-blown HTML table is just too much. Mmark supports this with a simple syntax for ASCII
