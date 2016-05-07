@@ -608,7 +608,7 @@ single term can be done as such:
 
 ### Task Lists
 
-TODO or task lists are supported as well:
+Task lists are supported:
 
 ~~~
 - [ ] This is an incomplete task.
@@ -691,12 +691,18 @@ editor. However, the table syntax is flexible and the above table could also be 
 | Footer row
 ~~~
 
-Header-less tables? TODO(miek)
-
 Row spanning is supported as well, by using the
-[multiple pipe syntax](http://bywordapp.com/markdown/guide.html#section-mmd-tables-colspanning).
+[multiple pipe syntax](http://bywordapp.com/markdown/guide.html#section-mmd-tables-colspanning), as
+you can see in the next example:
 
-TODO(miek): example.
+~~~
+Name    |Nickname  | Age
+--------|----------|-----:
+Bob     | The One  | 27
+Alice   ||         | 23
+======= |==========| ====
+Charlie ||         | 4
+~~~
 
 ## Horizontal Rules
 
