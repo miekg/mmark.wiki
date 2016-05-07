@@ -3,12 +3,12 @@
 > All syntax elements should be described. Please open an issue or PR if there is something
 > you want to improve here, *or* even better, edit the doc!
 
-This document describe all the syntax elements that can be used in Mmark. Mmark's syntax
+This document describes all the syntax elements that can be used in Mmark. Mmark's syntax
 is based on the ["standard" Markdown syntax](https://daringfireball.net/projects/markdown/syntax).
-It adds numerous enhancements to make it suitable
-for writing (IETF) Internet Drafts and even complete books. It <strike>steals</strike> borrows syntax
-elements from [pandoc], [kramdown], [leanpub], [asciidoc], [PHP markdown extra] and [Scholarly
-markdown].
+
+It adds numerous enhancements to make it suitable for writing (IETF) Internet Drafts and even
+complete books. It <strike>steals</strike> borrows syntax elements from [pandoc], [kramdown],
+[leanpub], [asciidoc], [PHP markdown extra] and [Scholarly markdown].
 
 [kramdown]: http://http://kramdown.gettalong.org/
 [leanpub]: https://leanpub.com/help/manual
@@ -30,7 +30,8 @@ From there we zoom in on the smaller parts that make up a document.
 A title block contain a document's meta data; title, authors, date and other elements. The elements
 that can be specified are copied from the [xml2rfc v2
 standard](https://tools.ietf.org/html/rfc7749). More on these below. The complete title block is
-specified in [TOML](https://github.com/toml-lang/toml).
+specified in [TOML](https://github.com/toml-lang/toml). Note: these element are *not* outputted
+(yet) in the HTML5 renderer.
 
 The title block itself is entirely prefixed with `%` at the beginning of the line *or* three or more
 `%` at the start and end of the block. A minimal title block would look like this:
@@ -98,8 +99,7 @@ An example would be:
 %   email = "miek@miek.nl"
 ~~~
 
-An `#` acts as a comment in this block. TOML itself is specified
-[here](https://github.com/toml-lang/toml).
+An `#` acts as a comment in this block. TOML itself is specified [here](https://github.com/toml-lang/toml).
 
 #### PIs
 
@@ -120,7 +120,14 @@ Including other files can done be with `{{filename}}`, if the path of `filename`
 absolute, the filename is taken relative to *working directory* of the Mmark process.
 
 There is also special syntax for including (parts of) source code from other files. See
-[including code fragments](#including-code-fragments) for the details.
+[including code fragments](#including-code-fragments) for the details. The address specification
+for code fragments is also supported for including markdown files:
+
+~~~
+{{filename}}[3,4]
+~~~
+Only includes the lines numbered 3 and 4 into the current document.
+The address syntax is described in <https://godoc.org/golang.org/x/tools/present/>.
 
 ## Document Divisions
 
