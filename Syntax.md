@@ -68,6 +68,7 @@ An I-D needs to have a title block with the following items filled out:
 * abbrev
 * category
 * docName
+* updates/obsoletes
 * ipr
 * area
 * workgroup
@@ -108,7 +109,7 @@ supports a subset of them:
 
     toc, symrefs, sortrefs, compact, subcompact, private, topblock, header, footer, comments
 
-PIs can be enable in the title block, like so:
+PIs can be enabled in the title block, like so:
 
     [pi]
     toc = "no"
@@ -126,6 +127,7 @@ for code fragments is also supported for including markdown files:
 ~~~
 {{filename}}[3,4]
 ~~~
+
 Only includes the lines numbered 3 and 4 into the current document.
 The address syntax is described in <https://godoc.org/golang.org/x/tools/present/>.
 
@@ -152,7 +154,7 @@ Specifying a part ID can be done with `-# PartName {#part1}` as is normal for he
 
 In some output formats (notably the IETF ones), the abstract is important and typeset differently.
 In Mmark you signify it by using the special header syntax: `.# Abtract`. Note that the header name
-must be (when lowercased) "abstract".
+must be (when lowercased) equal to "abstract".
 
 `.# Preface` is another special header that is supported.
 
@@ -347,13 +349,15 @@ example:
 
 ### Captions
 
-Figure:
+And code block can be followed with the special string `Figure: `, which allows you to give it a
+caption.
 
 ### Callouts
 
 In code blocks you can use the syntax angle bracket - number - angle bracket: `<number>` to create
 a callout. Such callouts can be referenced in the text after the code block. An example, where
-we first create a code block with 2 callouts and then reference the callouts in the text:
+we first create a code block with two callouts and then reference the callouts in the text:
+Note we call the `{callout="yes}"` an [Inline Attribute List](#inline-attribute-lists).
 
 ~~~
 {callout="yes"}
@@ -435,7 +439,7 @@ Captioning works as well:
 Figure: A sample function.
 ~~~
 
-And the entire "address" may be omitted: `<{{test.go}}`. This includes the entire file.
+And the "[address]" may be omitted: `<{{test.go}}`. This includes the entire file.
 
 The `prefix` IAL can be used:
 
@@ -501,18 +505,15 @@ alignment with the following content of a list item (see below).
 The numbers used for ordered lists are *relevant*, Mmark will pay attention to the starting
 number in an ordered list.
 
-The following gives you an unordered list and an ordered list:
+The following gives you an unordered list and an ordered list (that starts at 3):
 
     * mmark
     + black
     - friday
-    <!-- break -->
+
     3. black
     4. friday
     5. mmark
-
-That comment is needed as of yet, but this will [be
-fixed](https://github.com/russross/blackfriday/pull/238) in the near future.
 
 The are several ways to start an ordered lists. You can use numbers, roman numbers, letters and
 uppercase letters. When using roman numbers and letter you must use two spaces after the dot or the
@@ -580,6 +581,13 @@ As (2) also illustrates
 ~~~
 
 There is currently no way to propose alternative syntax for the reference other than `(number)`.
+
+#### Styling Lists
+
+If you need to style a list beyond what is possible, you can use a IAL:
+`{style="format (%I)" type="(%I)"}`. This IAL is somewhat special as 'format' is used for XMLv2
+output and 'type' for XMLv3. The *not*-used IAL is filtered out because otherwise that would lead
+to XML validation failures.
 
 ### Definition Lists
 
@@ -809,11 +817,11 @@ fragments. For example, one can easily create links or apply emphasis to certain
 Note that empty span-level elements are not converted to empty HTML tags but are copied as-is to the
 output.
 
-## Strikethrough
+## Strike Through
 
 Use two tildes to make mark text that should be crossed out: `~~crossed out text~~`.
 
-## Super- and subscript
+## Super- and Subscript
 
 For superscript use `^` and for subscripts use `~`. For example:
 
@@ -842,7 +850,7 @@ You can also mail me: <mailto:me@example.com>
 It is not possible to specify a different link text using automatic links, use the other link types
 for this.
 
-Mmark takes this one step further a link ala `https://example.com` will be detected as well even
+Mmark takes this one step further a link as `https://example.com` will be detected as well even
 without any angle brackets.
 
 ### Inline Links
@@ -1045,6 +1053,13 @@ Here are some examples for IALs:
 {.go}
     Some code here
 ~~~
+
+### Special IALs
+
+TODO(miek): detail some IAL extra.
+
+* Lists: `{style="format (%I)" type="(%I)"}`. TODO(miek): more
+* Code blocks: ...?
 
 # Bugs
 
