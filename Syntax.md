@@ -626,6 +626,7 @@ Task lists are supported:
 Will be rendered (in HTML5) with checkboxes. The xml2rfc output will be as-is.
 
 ## Tables
+
 Sometimes one wants to include simple tabular data in a Mmark document for which using a
 full-blown HTML table is just too much. Mmark supports this with a simple syntax for ASCII
 tables.
@@ -737,6 +738,7 @@ Mmark will mostly leave the contents inside the tags alone, except:
 
 * When it detects an HTML comment (not really a block level element), see [Comments](#comments).
 * A `<hr>` tag is seen.
+* For XML output at `<br/>` (only exactly like that) is detected and an `<vspace/>` is outputted.
 * A CDATA block.
 * Or an [XML reference](#xml-references).
 
