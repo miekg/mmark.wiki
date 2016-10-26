@@ -83,6 +83,7 @@ An example would be:
 % abbrev = "mmark2rfc"
 % category = "info"
 % docName = "draft-gieben-mmark2rfc-00"
+% updates = [1925, 7511]
 % ipr= "trust200902"
 % area = "Internet"
 % workgroup = ""
