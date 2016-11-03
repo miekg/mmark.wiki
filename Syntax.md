@@ -353,6 +353,16 @@ example:
 And code block can be followed with the special string `Figure: `, which allows you to give it a
 caption.
 
+### Anchors
+
+Anchors for code blocks are placed on the line before the block.
+
+    {#anchor}
+    ~~~ go
+    Code block
+    ~~~
+    Figure: Caption text
+
 ### Callouts
 
 In code blocks you can use the syntax angle bracket - number - angle bracket: `<number>` to create
@@ -713,6 +723,16 @@ Alice   ||         | 23
 ======= |==========| ====
 Charlie ||         | 4
 ~~~
+
+### Captions
+
+Captions for tables are placed on the line before the table.
+
+    {#table-caption}
+    Name | Value
+    -|-:
+    Bob | 1
+    Alice | 2
 
 ## Horizontal Rules
 
