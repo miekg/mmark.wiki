@@ -10,7 +10,7 @@ It adds numerous enhancements to make it suitable for writing (IETF) Internet Dr
 complete books. It <strike>steals</strike> borrows syntax elements from [pandoc], [kramdown],
 [leanpub], [asciidoc], [PHP markdown extra] and [Scholarly markdown].
 
-[kramdown]: http://http://kramdown.gettalong.org/
+[kramdown]: https://kramdown.gettalong.org/
 [leanpub]: https://leanpub.com/help/manual
 [asciidoc]: http://www.methods.co.nz/asciidoc/
 [PHP markdown extra]: http://michelf.com/projects/php-markdown/extra/
