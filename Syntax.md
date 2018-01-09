@@ -154,7 +154,7 @@ Specifying a part ID can be done with `-# PartName {#part1}` as is normal for he
 ## Special Headers and Notes
 
 In some output formats (notably the IETF ones), the abstract is important and typeset differently.
-In Mmark you signify it by using the special header syntax: `.# Abtract`. Note that the header name
+In Mmark you signify it by using the special header syntax: `.# Abstract`. Note that the header name
 must be (when lowercased) equal to "abstract".
 
 `.# Preface` is another special header that is supported.
