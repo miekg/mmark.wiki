@@ -711,7 +711,7 @@ editor. However, the table syntax is flexible and the above table could also be 
 | Footer row
 ~~~
 
-Row spanning is supported as well, by using the
+Column spanning (`colspan`) is supported as well, by using the
 [multiple pipe syntax](http://bywordapp.com/markdown/guide.html#section-mmd-tables-colspanning), as
 you can see in the next example:
 
