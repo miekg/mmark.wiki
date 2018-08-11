@@ -1,5 +1,7 @@
 # Mmark Syntax
 
+Mmark2 is being worked on see https://mmark.nl/syntax for the improved syntax.
+
 > All syntax elements should be described. Please open an issue or PR if there is something
 > you want to improve here, *or* even better, edit the doc!
 
@@ -723,16 +725,6 @@ Alice   ||         | 23
 ======= |==========| ====
 Charlie ||         | 4
 ~~~
-
-### Captions
-
-Captions for tables are placed on the line before the table.
-
-    {#table-caption}
-    Name | Value
-    -|-:
-    Bob | 1
-    Alice | 2
 
 ## Horizontal Rules
 
